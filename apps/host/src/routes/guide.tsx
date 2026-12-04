@@ -73,6 +73,18 @@ function Guide() {
           </p>
         </div>
         <div className="guide-chapters">
+          <Link to="/react-versions" className="guide-chapter">
+            <span className="guide-chapter-number">REACT COMPATIBILITY</span>
+            <Layers3 size={25} />
+            <h3>React 18 and 19 on one page</h3>
+            <p>
+              Run a Bridge remote with its own SSR renderer and hydration.
+              Explore the adapter and its limits.
+            </p>
+            <strong>
+              Explore React versions <ArrowUpRight size={16} />
+            </strong>
+          </Link>
           <Link to="/getting-started" className="guide-chapter">
             <span className="guide-chapter-number">01 / GETTING STARTED</span>
             <Terminal size={25} />

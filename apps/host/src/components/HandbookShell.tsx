@@ -15,13 +15,19 @@ const Topics = [
   ["/scenarios", "Sessions & writes", "Private notes across boundaries"],
   ["/lab", "Errors & recovery", "Compose, break and recover"],
   ["/types", "Type safety", "Generated contracts and checks"],
+  ["/react-versions", "React versions", "Bridge, isolated SSR and hydration"],
+  [
+    "/start-react-versions",
+    "Start & React versions",
+    "Two Start apps, React 18 and 19",
+  ],
 ] as const;
 const BoundaryContext = createContext(false);
 export function BoundaryFrame({
   owner,
   children,
 }: {
-  owner: "Host" | "Catalog" | "Orders" | "Warehouse";
+  owner: "Host" | "Catalog" | "Orders" | "Warehouse" | "Legacy" | "Start18";
   children: ReactNode;
 }) {
   const shown = useContext(BoundaryContext);
@@ -57,7 +63,11 @@ export function HandbookShell({ children }: { children: ReactNode }) {
         ? ["Host", "Orders"]
         : pathname === "/lab"
           ? ["Host", "Catalog", "Orders", "Warehouse"]
-          : [];
+          : pathname === "/start-react-versions"
+            ? ["Host", "Start18"]
+            : pathname === "/react-versions"
+              ? ["Host", "Legacy"]
+              : [];
   return (
     <BoundaryContext.Provider value={boundaries}>
       <a className="demo-skip" href="#demo-content">
@@ -142,9 +152,11 @@ export function HandbookShell({ children }: { children: ReactNode }) {
             </p>
             {[
               ["Host", "TanStack Start", 3005],
+              ["Start18", "TanStack Start / React 18", 3009],
               ["Catalog", "TanStack Start", 3004],
               ["Orders", "TanStack Start", 3006],
               ["Warehouse", "Plain React", 3007],
+              ["Legacy", "React 18 · Bridge", 3008],
             ].map(([name, stack]) => (
               <div
                 key={name}
@@ -168,13 +180,17 @@ export function HandbookShell({ children }: { children: ReactNode }) {
                 Orders :3006
                 <br />
                 Warehouse :3007
+                <br />
+                Legacy :3008
+                <br />
+                Start18 :3009
               </p>
             </details>
           </section>
           <p className="handbook-sidebar-footer">
-            One shell. Three remotes.
+            One shell. Five remotes.
             <br />
-            Component-only federation exposes.
+            Shared components and isolated Bridge apps.
           </p>
         </aside>
         <div className="handbook-content">

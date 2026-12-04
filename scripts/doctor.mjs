@@ -21,10 +21,10 @@ export function portsForMode(mode) {
   if (!modes.includes(mode))
     throw new Error(`Unknown mode '${mode}'. Choose ${modes.join(", ")}.`);
   if (mode === "federation") return [3404, 3406];
-  if (mode === "build") return [3004, 3006, 3007];
+  if (mode === "build") return [3004, 3006, 3007, 3008, 3009];
   return mode === "test"
-    ? [3004, 3005, 3006, 3007, 3016]
-    : [3004, 3005, 3006, 3007];
+    ? [3004, 3005, 3006, 3007, 3008, 3009, 3016]
+    : [3004, 3005, 3006, 3007, 3008, 3009];
 }
 export function portAvailable(port) {
   return new Promise((resolve) => {
@@ -114,6 +114,8 @@ export async function inspectEnvironment({
     "apps/remote/dist/client/remoteEntry.ssr.cjs",
     "apps/orders/dist/client/remoteEntry.ssr.cjs",
     "apps/react-remote/dist/remoteEntry.ssr.cjs",
+    "apps/legacy-remote/dist/remoteEntry.ssr.cjs",
+    "apps/start18-remote/dist/client/remoteEntry.ssr.cjs",
   ];
   const built = (
     await Promise.all(artifacts.map((path) => exists(resolve(root, path))))

@@ -19,7 +19,9 @@
     "paths": {
       "catalog/*": ["./@mf-types/catalog/*"],
       "orders/*": ["./@mf-types/orders/*"],
-      "warehouse/*": ["./@mf-types/warehouse/*"]
+      "warehouse/*": ["./@mf-types/warehouse/*"],
+      "legacy/*": ["./@mf-types/legacy/*"],
+      "start18/*": ["./@mf-types/start18/*"]
     }
   }
 }

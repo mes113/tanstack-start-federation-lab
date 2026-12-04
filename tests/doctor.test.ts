@@ -23,6 +23,10 @@ test.each(["20.19.0", "22.22.1", "23.0.0", "24.14.9", "25.0.0"])(
 test("uses separate ports for federation and includes the E2E fault proxy", () => {
   expect(portsForMode("federation")).toEqual([3404, 3406]);
   expect(portsForMode("test")).toContain(3016);
+  expect(portsForMode("dev")).toContain(3008);
+  expect(portsForMode("build")).toContain(3008);
+  expect(portsForMode("dev")).toContain(3009);
+  expect(portsForMode("build")).toContain(3009);
   expect(() => portsForMode("unknown")).toThrow("Unknown mode");
 });
 test("detects the installed Playwright browser across package export formats", async () => {
