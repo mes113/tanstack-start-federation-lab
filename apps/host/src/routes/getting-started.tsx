@@ -37,7 +37,7 @@ dts: {
         <div className="getting-started-grid">
           <section>
             <span className="guide-eyebrow">01 · RUN THE REFERENCE</span>
-            <h2>Start all four apps.</h2>
+            <h2>Start all six apps.</h2>
             <p>
               Use Node 22.22.2+, 24.15.0+, or 26+ and npm. The first build
               prepares the remote containers and generated types.
@@ -95,7 +95,7 @@ npm run dev`}
             <div className="guide-scope">
               <strong>Local reference, clear boundaries</strong>
               <p>
-                Ports 3004–3007 must be free. Stop dev before running the
+                Ports 3004–3009 must be free. Stop dev before running the
                 process-owned browser tests. Demo users and in-memory writes are
                 fixtures.
               </p>

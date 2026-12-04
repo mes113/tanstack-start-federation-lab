@@ -844,7 +844,7 @@ test("handbook: topic navigation, keyboard views, ownership outlines and mobile 
     const serverPage = await noJs.newPage();
     await serverPage.goto(`${base}/getting-started`);
     await expect(
-      serverPage.getByRole("heading", { name: "Start all four apps." }),
+      serverPage.getByRole("heading", { name: "Start all six apps." }),
     ).toBeVisible();
     await serverPage.goto(`${base}/types`);
     await expect(
@@ -861,6 +861,7 @@ test("handbook: topic navigation, keyboard views, ownership outlines and mobile 
     "/scenarios",
     "/lab",
     "/types",
+    "/react-versions",
   ]) {
     await page.goto(`${base}${route}`);
     expect(

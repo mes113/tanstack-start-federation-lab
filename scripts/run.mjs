@@ -12,7 +12,9 @@ try {
     console.log(
       "Start here http://127.0.0.1:3005/guide | Catalog / | SSR /lab | Lessons /scenarios",
     );
-    console.log("Catalog :3004 | Orders :3006 | Plain React :3007");
+    console.log(
+      "Catalog :3004 | Orders :3006 | Plain React :3007 | Legacy :3008 | Start18 :3009",
+    );
     await lab.wait();
   }
 } catch (error) {

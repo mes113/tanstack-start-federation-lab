@@ -30,7 +30,9 @@
     "lint": "rslint .",
     "lint:fix": "rslint --fix .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:react-versions": "node scripts/test-react-versions.mjs",
+    "test:react-isolation": "node scripts/test-react-isolation.mjs"
   },
   "devDependencies": {
     "@module-federation/rstest": "2.9.4",

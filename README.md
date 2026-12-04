@@ -7,7 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 An interactive reference app for **TanStack Start + Module Federation + Rsbuild**:
-one host, two TanStack Start remotes, and one plain React remote.
+one host, three TanStack Start remotes, a shared React remote, and an isolated React 18 Bridge app.
 Remote components call their own private server functions through the host. Federation
 exposes component modules; server-function modules are never exposed directly.
 
@@ -26,7 +26,7 @@ See [native federation tests](TESTING.md#native-federation-and-node-ssr-tests).
 
 Use a Node.js version supported by [package.json](package.json): Node 22 (22.22.2+), Node 24 (24.15.0+),
 or Node 26+. The reference was validated with Node 24.22.1 and npm on Windows.
-Ports **3004–3007** must be available. The build downloads generated types from temporary local remote previews.
+Ports **3004–3009** must be available. The build downloads generated types from temporary local remote previews.
 
 ```sh
 git clone https://github.com/mes113/tanstack-start-federation-lab.git
@@ -59,16 +59,19 @@ workspace in [packages/ui](packages/ui); remotes do not import UI from the host.
 
 ## Explore the handbook
 
-| Topic             | Local route                                               | What it demonstrates                                                                       |
-| ----------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Overview          | [/guide](http://127.0.0.1:3005/guide)                     | Architecture, learning path and source map.                                                |
-| Getting started   | [/getting-started](http://127.0.0.1:3005/getting-started) | Setup, remote registration and the first request.                                          |
-| Data & SSR        | [/](http://127.0.0.1:3005/)                               | A 96-product catalog with remote-owned filtering, sorting, pagination and CSV export.      |
-| Sessions & writes | [/scenarios](http://127.0.0.1:3005/scenarios)             | Signed sessions, private notes, permissions, retries, version conflicts and request races. |
-| Errors & recovery | [/lab](http://127.0.0.1:3005/lab)                         | Three remotes, fault injection, isolated fallbacks and recovery.                           |
-| Type safety       | [/types](http://127.0.0.1:3005/types)                     | Generated props and preload declarations, plus separate runtime DTO checks.                |
+| Topic                  | Local route                                                         | What it demonstrates                                                                        |
+| ---------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Overview               | [/guide](http://127.0.0.1:3005/guide)                               | Architecture, learning path and source map.                                                 |
+| Getting started        | [/getting-started](http://127.0.0.1:3005/getting-started)           | Setup, remote registration and the first request.                                           |
+| Data & SSR             | [/](http://127.0.0.1:3005/)                                         | A 96-product catalog with remote-owned filtering, sorting, pagination and CSV export.       |
+| Sessions & writes      | [/scenarios](http://127.0.0.1:3005/scenarios)                       | Signed sessions, private notes, permissions, retries, version conflicts and request races.  |
+| Errors & recovery      | [/lab](http://127.0.0.1:3005/lab)                                   | Three remotes, fault injection, isolated fallbacks and recovery.                            |
+| Type safety            | [/types](http://127.0.0.1:3005/types)                               | Generated props and preload declarations, plus separate runtime DTO checks.                 |
+| React versions         | [/react-versions](http://127.0.0.1:3005/react-versions)             | React 18 + 19, Bridge, remote-owned SSR and hydration through a reusable adapter.           |
+| Start & React versions | [/start-react-versions](http://127.0.0.1:3005/start-react-versions) | Real Start apps on React 18 and 19: standalone SSR and embedded router/backend integration. |
 
-Each topic has **Example / Code / Tests** views. Switching views preserves the mounted
+The original chapters have **Example / Code / Tests** views. The React versions chapter
+puts examples, code and limits on one page. Switching views preserves the mounted
 example. Tabs support arrow keys, Home and End; the mobile menu offers the same topics.
 Tests shows commands and expected behavior, rather than executing commands in the browser.
 
@@ -82,25 +85,31 @@ Follow the [hands-on walkthrough](docs/WALKTHROUGH.md) for actions and expected 
 
 ## How it works
 
-| Application | Local origin                                  | Ownership                                                                |
-| ----------- | --------------------------------------------- | ------------------------------------------------------------------------ |
-| Host        | [127.0.0.1:3005](http://127.0.0.1:3005/guide) | Handbook, loaders, SSR composition and server-function forwarding.       |
-| Catalog     | [127.0.0.1:3004](http://127.0.0.1:3004/)      | TanStack Start table, catalog backend and component-owned preload.       |
-| Orders      | [127.0.0.1:3006](http://127.0.0.1:3006/)      | TanStack Start orders panel, private notes, authorization and mutations. |
-| Warehouse   | [127.0.0.1:3007](http://127.0.0.1:3007/)      | Plain React checklist: SSR inside the host, CSR when opened standalone.  |
+| Application | Local origin                                  | Ownership                                                                         |
+| ----------- | --------------------------------------------- | --------------------------------------------------------------------------------- |
+| Host        | [127.0.0.1:3005](http://127.0.0.1:3005/guide) | Handbook, loaders, SSR composition and server-function forwarding.                |
+| Catalog     | [127.0.0.1:3004](http://127.0.0.1:3004/)      | TanStack Start table, catalog backend and component-owned preload.                |
+| Orders      | [127.0.0.1:3006](http://127.0.0.1:3006/)      | TanStack Start orders panel, private notes, authorization and mutations.          |
+| Warehouse   | [127.0.0.1:3007](http://127.0.0.1:3007/)      | Plain React checklist: SSR inside the host, CSR when opened standalone.           |
+| Legacy      | [127.0.0.1:3008](http://127.0.0.1:3008/)      | Isolated React 18 Bridge application, SSR renderer and hydration.                 |
+| Start18     | [127.0.0.1:3009](http://127.0.0.1:3009/)      | Real React 18 Start application; standalone SSR plus an isolated embedded router. |
 
 On a page request, the host loads a remote component module, calls its preload, and
 renders the returned data into HTML. Hydration reuses that data. Browser interactions
 call the remote's private server function through the host's namespaced gateway, for
 example `POST /_federation/catalog/_serverFn/<id>`.
 
-The host consumes generated declarations from all three remotes. Props, loader inputs,
+The `/react-versions` page uses the remote's own React 18 renderer for SSR and
+hydration. This requires the local `@lab/bridge-ssr` adapter; standard Bridge does
+not provide full remote SSR. See [the verified compatibility matrix](docs/REACT-COMPATIBILITY.md).
+
+The host consumes generated declarations from all five remotes. Props, loader inputs,
 DTOs and the SSR wrapper are type checked without handwritten remote module shims.
 See [architecture and contracts](docs/ARCHITECTURE.md) for the request paths and source map.
 
 ## Verify locally
 
-Stop dev first. E2E tests own ports **3004–3007 and 3016** and deliberately restart apps.
+Stop dev first. E2E tests own ports **3004–3009 and 3016** and deliberately restart apps.
 
 ```sh
 npx playwright install chromium
@@ -139,7 +148,7 @@ memory and reset when orders restarts. The session cookie lasts ten minutes; onl
 allowlisted cookie is forwarded to orders. This reference does not implement a database,
 production identity provider, CDN deployment or transparent upgrades of cached containers.
 
-All four apps pin the published npm release
+All six apps pin the published npm release
 [`@module-federation/tanstack@0.4.0`](https://www.npmjs.com/package/@module-federation/tanstack/v/0.4.0).
 Version 0.4.0 adds structured remote fetch errors. The `/lab` manifest diagnostics
 show the error code, HTTP status when available, and retry guidance. Network,
