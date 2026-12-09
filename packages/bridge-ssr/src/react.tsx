@@ -25,9 +25,15 @@ interface IslandProps<P> {
 }
 export function BridgeIsland<P>(options: IslandProps<P>) {
   // A new server snapshot gets a fresh container instead of rewriting a live root.
-  return (
-    <ConnectedIsland key={JSON.stringify(options.snapshot)} {...options} />
-  );
+  // Snapshots are immutable: use their identity, not a lossy JSON representation.
+  const [mount, setMount] = useState({
+    snapshot: options.snapshot,
+    revision: 0,
+  });
+  if (mount.snapshot !== options.snapshot) {
+    setMount({ snapshot: options.snapshot, revision: mount.revision + 1 });
+  }
+  return <ConnectedIsland key={mount.revision} {...options} />;
 }
 function ConnectedIsland<P>({ snapshot, load, props }: IslandProps<P>) {
   const [initialSnapshot] = useState(snapshot);
@@ -35,7 +41,6 @@ function ConnectedIsland<P>({ snapshot, load, props }: IslandProps<P>) {
   const currentProps = useRef(props);
   currentProps.current = props;
   const connection = useRef<{
-    provider: Provider<P>;
     update: () => void;
   } | null>(null);
   const [status, setStatus] = useState("Server HTML · waiting for hydration");
@@ -74,7 +79,7 @@ function ConnectedIsland<P>({ snapshot, load, props }: IslandProps<P>) {
             })
             .catch(fail);
         };
-        connection.current = { provider, update };
+        connection.current = { update };
         if (currentProps.current !== initialSnapshot.props) update();
         if (!failed) setStatus("Hydrated · remote React owns this DOM");
       })

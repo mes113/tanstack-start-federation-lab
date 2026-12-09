@@ -6,11 +6,46 @@ import { comparisonMarkdown } from "./coverage-compare.mjs";
 export const marker = "<!-- federation-lab-unit-coverage -->";
 const metrics = ["lines", "statements", "functions", "branches"];
 
+export function oracleMarkdown(report) {
+  if (report === null)
+    return "### Oracle tests (Vitest)\n\nOracle report unavailable for this run. No previous results are reused.";
+  const counts = [
+    "files",
+    "passed",
+    "failed",
+    "skipped",
+    "mutants",
+    "killed",
+    "gaps",
+    "other",
+  ];
+  if (
+    report.version !== 1 ||
+    counts.some(
+      (key) => !Number.isSafeInteger(report[key]) || report[key] < 0,
+    ) ||
+    report.killed + report.gaps + report.other !== report.mutants ||
+    typeof report.provisional !== "boolean" ||
+    typeof report.regressionsPassed !== "boolean"
+  )
+    throw new Error("Invalid oracle report");
+  return [
+    "### Oracle tests (Vitest)",
+    "",
+    `Tests: **${report.passed} passed**, ${report.failed} failed, ${report.skipped} skipped in ${report.files} files.`,
+    `Mutations: **${report.killed} detected / ${report.mutants}**, **${report.gaps} open gaps**, ${report.other} other outcomes.`,
+    `Original defect controls: **${report.regressionsPassed ? "passed" : "FAILED"}**. Evidence: **${report.provisional ? "provisional" : "complete run"}**.`,
+    "",
+    "Download **oracle-results** from the linked CI run for laws, counterexamples and gaps. These are behavioral and mutation results, not line coverage; they are not added to the coverage percentages above.",
+  ].join("\n");
+}
+
 export function formatCoverageComment(
   report,
   run,
   repository,
   comparison = null,
+  oracleReport = null,
 ) {
   if (
     !/^[\w.-]+\/[\w.-]+$/.test(repository) ||
@@ -64,6 +99,8 @@ export function formatCoverageComment(
     "",
     comparisonMarkdown(comparison),
     "",
+    oracleMarkdown(oracleReport),
+    "",
     "Unit coverage includes untested app and shared-package files, including vendored UI. Browser E2E and separate SSR/backend processes are not measured here.",
     "",
     "This comment is updated after each completed PR CI run. Download **unit-coverage** from the linked run for uncovered lines. Coverage is not a guarantee of correctness.",
@@ -75,6 +112,7 @@ export async function publishCoverageComment({
   report,
   request,
   comparison = null,
+  oracleReport = null,
 }) {
   const repository = event.repository.full_name;
   const run = await request(
@@ -89,7 +127,7 @@ export async function publishCoverageComment({
   )
     return "Skipped unrelated workflow";
   // PR identity always comes from GitHub, never from the downloaded artifact.
-  formatCoverageComment(report, run, repository);
+  formatCoverageComment(report, run, repository, null, oracleReport);
   const candidates = await request(
     "GET",
     `/repos/${repository}/commits/${run.head_sha}/pulls?per_page=100`,
@@ -112,6 +150,7 @@ export async function publishCoverageComment({
       report !== null && comparison?.baseSha === pr.base.sha
         ? comparison
         : null,
+      oracleReport,
     );
     let previous;
     for (let page = 1; !previous; page++) {
@@ -152,6 +191,20 @@ async function main() {
   );
   let report = null;
   let comparison = null;
+  let oracleReport = null;
+  if (process.env.ORACLE_REPORT) {
+    try {
+      const info = await stat(process.env.ORACLE_REPORT);
+      if (!info.isFile() || info.size > 16_000)
+        throw new Error("Invalid oracle report size");
+      oracleReport = JSON.parse(
+        await readFile(process.env.ORACLE_REPORT, "utf8"),
+      );
+      oracleMarkdown(oracleReport);
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+  }
   try {
     const info = await stat(process.env.COVERAGE_REPORT);
     if (!info.isFile() || info.size > 256_000)
@@ -189,7 +242,13 @@ async function main() {
     return response.json();
   };
   console.log(
-    await publishCoverageComment({ event, report, request, comparison }),
+    await publishCoverageComment({
+      event,
+      report,
+      request,
+      comparison,
+      oracleReport,
+    }),
   );
 }
 

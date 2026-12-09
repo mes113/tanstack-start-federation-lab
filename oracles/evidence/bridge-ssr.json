@@ -1,0 +1,99 @@
+{
+  "framework": "@tanstack/oracles@0.0.4",
+  "seed": 281208,
+  "command": "npm run test:oracles",
+  "runId": "9e771bd9225b",
+  "hashing": "SHA-256 of UTF-8 content with CRLF normalized to LF",
+  "inputs": {
+    "packages/bridge-ssr/src/react.tsx": "1ed86bfdbfd03e0137e7d37f9c0844c741c9f96ef5de879e38453331355869a5",
+    "packages/bridge-ssr/src/producer.ts": "92b1cd2c3aeaf1167900663d9f2aacb99e2d45fd43dcbfd716f40e2d624efa54",
+    "packages/bridge-ssr/src/protocol.ts": "d6788daaa35a03f8c89251ac06b60b193df8e4f91daf25366cc87868541d326f",
+    "oracles/bridge-island.oracle.tsx": "411e6a0279b859819aea266ef280f630f4c16c9a91210d7f975572e87d2edb5c",
+    "oracles/bridge-producer.oracle.tsx": "502f1b79a2d1a41f576f050771cd5793608e83964ebd831adfcdc9182569c185",
+    "vitest.oracle.config.ts": "60f2ceeae6d092e32a38366f9b54851dcb2e9f5be09723b5983abd30c991c7c7",
+    "oracles/mutants/island.json": "b2580aaf917d77044f3315370d719d800b31c5c33b38be3fd89e949add3f193d",
+    "oracles/mutants/producer.json": "b8f05e83911de70b43ae4aa937c0ff28c119f49c92a80b14ff8faf3da6f8f895"
+  },
+  "baseline": [
+    {
+      "file": "oracles/bridge-island.oracle.tsx",
+      "passed": 177,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "oracles/bridge-producer.oracle.tsx",
+      "passed": 126,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "totals": {
+    "version": 1,
+    "files": 2,
+    "passed": 303,
+    "failed": 0,
+    "skipped": 0,
+    "mutants": 119,
+    "killed": 115,
+    "gaps": 4,
+    "other": 0,
+    "provisional": false,
+    "regressionsPassed": true
+  },
+  "regressions": [
+    {
+      "id": "original-json-key",
+      "outcome": "killed",
+      "by": ["snapshot-data > fixed seed 281207: bigint"],
+      "laws": ["snapshot-data"]
+    },
+    {
+      "id": "constant-mount-key",
+      "outcome": "killed",
+      "by": ["snapshot-boundary > fixed seed 281207: bigint"],
+      "laws": ["snapshot-boundary"]
+    },
+    {
+      "id": "original-cleanup-overrides-render",
+      "outcome": "killed",
+      "by": ["ssr-request-output > fixed seed 281208: double-failure"],
+      "laws": ["ssr-request-output"]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "packages/bridge-ssr/src/react.tsx:M5",
+      "source": "packages/bridge-ssr/src/react.tsx",
+      "line": 30,
+      "original": "snapshot: options.snapshot",
+      "replacement": "",
+      "outcome": "survived"
+    },
+    {
+      "id": "packages/bridge-ssr/src/react.tsx:M13",
+      "source": "packages/bridge-ssr/src/react.tsx",
+      "line": 34,
+      "original": "+",
+      "replacement": "-",
+      "outcome": "survived"
+    },
+    {
+      "id": "packages/bridge-ssr/src/react.tsx:M64",
+      "source": "packages/bridge-ssr/src/react.tsx",
+      "line": 94,
+      "original": "?.",
+      "replacement": ".",
+      "outcome": "survived"
+    },
+    {
+      "id": "packages/bridge-ssr/src/producer.ts:M25",
+      "source": "packages/bridge-ssr/src/producer.ts",
+      "line": 59,
+      "original": "cause: cleanupError",
+      "replacement": "",
+      "outcome": "survived"
+    }
+  ],
+  "limitations": "See docs/ORACLE-TESTING.md. Gaps remain open; historical RED logs were local exploration artifacts."
+}

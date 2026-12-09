@@ -1,0 +1,8 @@
+{
+  "id": "original-cleanup-overrides-render",
+  "source": "packages/bridge-ssr/src/producer.ts",
+  "replace": "    /* Restore cleanup failure taking precedence over render failure. */",
+  "intent": "Restore the original behavior: cleanup failure replaces the render failure",
+  "author": "Codex self-generated regression control",
+  "find": "    if (renderFailure) {\n      throw new AggregateError(\n        [renderFailure.cause, cleanupError],\n        \"Bridge render and cleanup failed\",\n        { cause: cleanupError },\n      );\n    }"
+}

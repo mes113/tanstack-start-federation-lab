@@ -3,7 +3,9 @@ import {
   formatCoverageComment,
   marker,
   publishCoverageComment,
+  oracleMarkdown,
 } from "../scripts/coverage-comment.mjs";
+import { summarizeOracleResults } from "../scripts/oracle-report.mjs";
 
 const event = {
   repository: { id: 1, full_name: "owner/lab" },
@@ -41,6 +43,19 @@ const botComment = {
   body: `${marker}\nold report`,
   user: { type: "Bot", login: "github-actions[bot]" },
 };
+const oracleReport = {
+  version: 1,
+  files: 2,
+  passed: 303,
+  failed: 0,
+  skipped: 0,
+  mutants: 119,
+  killed: 115,
+  gaps: 4,
+  other: 0,
+  provisional: false,
+  regressionsPassed: true,
+};
 function client({
   workflow = run,
   pull = pr,
@@ -64,6 +79,60 @@ function writes(request: ReturnType<typeof client>) {
 }
 
 describe("coverage PR comment", () => {
+  test("publishes oracle results from the same run without changing coverage metrics", async () => {
+    const request = client();
+    await publishCoverageComment({ event, report, request, oracleReport });
+    const body = JSON.stringify(writes(request));
+    expect(body).toContain("303 passed");
+    expect(body).toContain("115 detected / 119");
+    expect(body).toContain("4 open gaps");
+    expect(body).toContain("| Lines | **80%** | 8 / 10 |");
+    expect(body).toContain("not line coverage");
+  });
+  test("reports missing and provisional oracle evidence explicitly", () => {
+    expect(oracleMarkdown(null)).toContain("unavailable for this run");
+    const incomplete = oracleMarkdown({
+      ...oracleReport,
+      provisional: true,
+      regressionsPassed: false,
+    });
+    expect(incomplete).toContain("provisional");
+    expect(incomplete).toContain("FAILED");
+  });
+  test.each([
+    { ...oracleReport, gaps: -1 },
+    { ...oracleReport, passed: "@someone" },
+    { ...oracleReport, mutants: 120 },
+    { ...oracleReport, killed: Infinity },
+    { ...oracleReport, provisional: "false" },
+    { ...oracleReport, version: 2 },
+  ])("rejects malformed or inconsistent oracle artifact: %j", (invalid) => {
+    expect(() => oracleMarkdown(invalid)).toThrow("Invalid oracle report");
+  });
+  test("summarizes failed baselines, surviving mutants and blocked evidence honestly", () => {
+    const result = summarizeOracleResults({
+      baseline: [{ ordinary: false, passed: 2, failed: 1, skipped: 1 }],
+      provisional: true,
+      results: [
+        { outcome: "killed", authored: true, authoredId: "original-json-key" },
+        { outcome: "survived" },
+        { outcome: "blocked" },
+      ],
+    });
+    expect(result).toEqual({
+      version: 1,
+      files: 1,
+      passed: 2,
+      failed: 1,
+      skipped: 1,
+      mutants: 3,
+      killed: 1,
+      gaps: 1,
+      other: 1,
+      provisional: true,
+      regressionsPassed: false,
+    });
+  });
   test("only publishes comparison for the current base commit from GitHub", async () => {
     const comparison = {
       baseSha: pr.base.sha,

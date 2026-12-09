@@ -1,0 +1,18 @@
+[
+  {
+    "id": "original-json-key",
+    "source": "packages/bridge-ssr/src/react.tsx",
+    "replace": "key={JSON.stringify(options.snapshot)}",
+    "intent": "Restore original BigInt rejection and snapshot collisions",
+    "author": "Codex self-generated regression control",
+    "find": "key={mount.revision}"
+  },
+  {
+    "id": "constant-mount-key",
+    "source": "packages/bridge-ssr/src/react.tsx",
+    "replace": "key={0}",
+    "intent": "Reuse previous island for every changed snapshot",
+    "author": "Codex self-generated regression control",
+    "find": "key={mount.revision}"
+  }
+]

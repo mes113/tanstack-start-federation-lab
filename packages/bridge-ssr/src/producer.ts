@@ -27,6 +27,8 @@ export async function renderBridgeSnapshot<T, P>(options: {
     });
     return { render() {}, unmount() {} };
   });
+  let renderFailure: { cause: unknown } | undefined;
+  let snapshot!: Snapshot<P>;
   try {
     await provider.render({
       dom,
@@ -35,7 +37,7 @@ export async function renderBridgeSnapshot<T, P>(options: {
     });
     if (html === undefined)
       throw new Error("Bridge did not render the application");
-    return {
+    snapshot = {
       protocol: 1,
       moduleName: options.moduleName,
       buildId: options.buildId,
@@ -44,9 +46,23 @@ export async function renderBridgeSnapshot<T, P>(options: {
       html,
       props: options.props,
     };
-  } finally {
-    provider.destroy({ dom, moduleName: options.moduleName });
+  } catch (error) {
+    renderFailure = { cause: error };
   }
+  try {
+    provider.destroy({ dom, moduleName: options.moduleName });
+  } catch (cleanupError) {
+    if (renderFailure) {
+      throw new AggregateError(
+        [renderFailure.cause, cleanupError],
+        "Bridge render and cleanup failed",
+        { cause: cleanupError },
+      );
+    }
+    throw cleanupError;
+  }
+  if (renderFailure) throw renderFailure.cause;
+  return snapshot;
 }
 
 export function createHydratingProvider<T, P>(options: {
