@@ -1,6 +1,8 @@
 import { expect, test } from "@rstest/core";
 import { createInstance } from "@module-federation/runtime";
 import { randomBytes } from "node:crypto";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import {
   mkdtemp,
   mkdir,
@@ -22,6 +24,38 @@ import {
 } from "../scripts/start18-release.mjs";
 
 const id = () => randomBytes(16).toString("hex");
+
+test("production preview loads without build environment while production builds still require a release", async () => {
+  // Load the real config through Rsbuild without starting any application server.
+  // A subprocess keeps NODE_ENV and config-loader caches out of other tests.
+  const { stdout } = await promisify(execFile)(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `
+        import { loadConfig } from '@rsbuild/core';
+        process.env.NODE_ENV = 'production';
+        delete process.env.START18_SSR_RELEASE_ID;
+        const cwd = process.cwd() + '/apps/host';
+        await loadConfig({ cwd, command: 'preview' });
+        let missingRelease;
+        try { await loadConfig({ cwd, command: 'build' }); }
+        catch (error) { missingRelease = error.message; }
+        process.env.START18_SSR_RELEASE_ID = 'a'.repeat(32);
+        await loadConfig({ cwd, command: 'build' });
+        console.log(JSON.stringify({ preview: true, pinnedBuild: true, missingRelease }));
+      `,
+    ],
+    { windowsHide: true },
+  );
+  expect(JSON.parse(stdout.trim())).toEqual({
+    preview: true,
+    pinnedBuild: true,
+    missingRelease:
+      "Set START18_SSR_RELEASE_ID to a retained remote release, or use the root build command",
+  });
+});
 
 test("the actual MF runtime selects retained A after latest becomes B, and A/B coexist", async () => {
   const a = id(),

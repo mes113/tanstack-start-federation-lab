@@ -90,6 +90,9 @@ async function main() {
     process.exitCode = code ?? 1;
     return;
   }
+  // The DTS worker can report a compilation failure without failing Rsbuild.
+  // Never publish a release whose declarations consumers cannot download.
+  await stat(join(app, "dist/client/@mf-types.zip"));
   await publishStart18Release({
     client: join(app, "dist/client"),
     archive,

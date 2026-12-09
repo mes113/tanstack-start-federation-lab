@@ -14,7 +14,7 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "ES2022",
-    "types": ["node"],
+    "types": ["node", "@rsbuild/core/types"],
     "paths": {
       "@/*": ["./src/*"],
       "react": ["./node_modules/@types/react/index.d.ts"],

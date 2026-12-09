@@ -369,7 +369,7 @@ test("contracts: generated declarations reject breaking props and runtime DTO ch
     [resolve("node_modules/typescript/bin/tsc"), "--noEmit"],
     resolve("apps/host"),
   );
-  expect(restored.code).toBe(0);
+  expect(restored.code, restored.output).toBe(0);
   await login(page, "alice");
   await lab.stopRemote("orders");
   try {
