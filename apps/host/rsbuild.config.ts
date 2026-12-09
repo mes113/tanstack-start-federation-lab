@@ -2,6 +2,15 @@ import { defineConfig } from "@rsbuild/core";
 import { pluginReact } from "@rsbuild/plugin-react";
 import { tanstackStart } from "@tanstack/react-start/plugin/rsbuild";
 import { tanstackStartModuleFederation } from "@module-federation/tanstack/rsbuild";
+import { start18Release } from "../../packages/bridge-ssr/src/release";
+
+const start18 = process.env.START18_SSR_RELEASE_ID
+  ? start18Release(process.env.START18_SSR_RELEASE_ID, "http://127.0.0.1:3009/")
+  : null;
+if (process.env.NODE_ENV === "production" && !start18)
+  throw new Error(
+    "Set START18_SSR_RELEASE_ID to a retained remote release, or use the root build command",
+  );
 
 export default defineConfig({
   dev: { lazyCompilation: false },
@@ -23,8 +32,8 @@ export default defineConfig({
             shareScope: "legacy-react18",
           },
           start18: {
-            external: "start18@http://127.0.0.1:3009/mf-manifest.json",
-            shareScope: "start18-react18",
+            external: `start18@${start18?.entry ?? "http://127.0.0.1:3009/mf-manifest.json"}`,
+            shareScope: start18?.shareScope ?? "start18-react18",
           },
         },
         dts: {

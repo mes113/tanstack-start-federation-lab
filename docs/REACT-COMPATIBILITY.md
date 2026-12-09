@@ -217,8 +217,9 @@ uses React/ReactDOM 18.3.1. Both use Start 1.169.7 and Router 1.170.46.
 Start and Router declare React 18 support, but this exact Rsbuild stack requires
 the following integration:
 
-- Own React/ReactDOM aliases and matching `start18-react18` share scopes on both
-  sides. React-aware Router dependencies remain in that scope as well.
+- Own React/ReactDOM aliases and matching share scopes on both sides:
+  `start18-react18` in dev, `start18-react18-<releaseId>` for retained builds.
+  React-aware Router dependencies remain in that scope as well.
 - Separate runtime and type-resolution tsconfigs: hoisted declarations resolve
   to the remote's React 18 types without bundling those declarations as runtime code.
 - A narrow Rspack parser rule for Router's `utils.js`. Router probes optional
@@ -254,16 +255,40 @@ specific warning; every hydration/runtime error still fails the test.
 
 ## Remaining production validation
 
-The actual TanStack route now validates remote HTML, host server-function
-serialization, navigation and build mismatch handling. Before production adoption,
-validate auth/context propagation through an explicit data contract and real
-server/client deployment skew, including asset retention and rollback.
+The Start18 reference now pins the Node and browser manifest to immutable build
+releases, retains assets through subsequent builds, distinguishes container and
+chunk globals, and uses an island-only CSR fallback. Every SSR instance gets a
+fresh ID prefix. Head CSS discovery and classic-script preloads precede the
+deferred snapshot; the page reports markup/JSON duplication in UTF-8 bytes.
+Mixed React majors remain outside Bridge's official tested/supported matrix.
 
-Additional coverage still needed includes development/HMR and StrictMode, React 17,
-Safari/Firefox, React portals, React 19 Actions and asynchronous Suspense streams,
-remote render-error recovery, resource/listener leak measurements,
-CSS isolation, cross-origin/CORS/CSP, and slow remote downloads. A `shareScope` isolates dependency selection; it is not
-a security, CSS or global-JavaScript sandbox.
+`tests/release-browser.test.ts` builds A then B, serves their actual retained
+artifacts through browser request interception, and confirms that real MF browser
+loading hydrates both React 18 islands under a React 19 fixture, retains original
+DOM and keeps their counters separate. Removing A produces an island error and
+never selects mutable latest. It starts no application servers. It is not the
+complete Start document/gateway transport test.
+
+Component tests build/load actual Bridge and Start18 Node containers: StrictMode
+hydration and reconnect after teardown pass; deliberately omitting Router's SSR
+boundary reproduces errors and DOM replacement. Node tests use the real React 18
+stream renderer to resolve remote Suspense into buffered HTML and the real React
+19 renderer to stream a host shell while that HTML remains pending. They do not
+splice progressive protocols across React majors.
+
+The changed complete Start route/browser suite still needs its integration CI
+run; it was not rerun locally because the existing application servers must not
+be restarted. Re-run it for document serialization, standalone routing and
+gateway behavior. See [the review follow-up](releases/pr28-review-followup.md)
+and [upstream drafts](UPSTREAM-BRIDGE-SSR.md).
+
+Before production adoption, validate auth/context propagation, your artifact
+publishing/retention/rollback policy and backward-compatible or retained RPC
+backends. Static assets do not retain running backends. Other untested areas
+include HMR, React 17, Safari/Firefox, portals, React 19 Actions, resource/listener
+leaks, CSS isolation, CORS/CSP and slow downloads. Remote Node code and HTML are
+fully trusted. A `shareScope` isolates dependency selection; it is not a security,
+CSS or global-JavaScript sandbox.
 
 Official references: [React Bridge](https://module-federation.io/guide/bridge/react/getting-started),
 [application loading](https://module-federation.io/guide/bridge/react/load-app),

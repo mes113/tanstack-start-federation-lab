@@ -1,4 +1,5 @@
 import { cleanup, run, start, stop, waitFor } from "./processes.mjs";
+import { readFile } from "node:fs/promises";
 export const apps = {
   remote: 3004,
   orders: 3006,
@@ -18,7 +19,18 @@ export async function buildLab() {
         waitFor(`http://127.0.0.1:${port}/mf-manifest.json`, child),
       ),
     );
-    await run("host", "build");
+    const manifest = JSON.parse(
+      await readFile(
+        new URL(
+          "../apps/start18-remote/dist/client/mf-manifest.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    await run("host", "build", {
+      START18_SSR_RELEASE_ID: manifest.metaData.buildInfo.buildVersion,
+    });
   } finally {
     await Promise.all(artifacts.map(([child]) => stop(child)));
   }

@@ -11,14 +11,17 @@ type MakeBridge<T, P> = (
 
 export async function renderBridgeSnapshot<T, P>(options: {
   makeBridge: MakeBridge<T, P>;
-  renderToString: (tree: T, options: { identifierPrefix: string }) => string;
+  renderToString: (
+    tree: T,
+    options: { identifierPrefix: string },
+  ) => string | Promise<string>;
   props: P;
   buildId: string;
   reactVersion: string;
   identifierPrefix: string;
   moduleName: string;
 }): Promise<Snapshot<P>> {
-  let html: string | undefined;
+  let html: string | Promise<string> | undefined;
   // Bridge only uses this key in its root map; the custom renderer never reads DOM.
   const dom = {} as HTMLElement;
   const provider = options.makeBridge((tree) => {
@@ -43,7 +46,7 @@ export async function renderBridgeSnapshot<T, P>(options: {
       buildId: options.buildId,
       reactVersion: options.reactVersion,
       identifierPrefix: options.identifierPrefix,
-      html,
+      html: await html,
       props: options.props,
     };
   } catch (error) {
@@ -79,16 +82,34 @@ export function createHydratingProvider<T, P>(options: {
     },
   ) => Root<T>;
   onError: (error: unknown) => void;
+  createRoot?: (
+    dom: HTMLElement,
+    options: {
+      identifierPrefix: string;
+      onRecoverableError: (error: unknown) => void;
+    },
+  ) => Root<T>;
 }): Provider<P> {
-  assertSnapshot(options.snapshot, options.buildId, options.reactVersion);
+  if (
+    options.snapshot.renderMode !== "client" ||
+    options.snapshot.buildId !== "client-only"
+  )
+    assertSnapshot(options.snapshot, options.buildId, options.reactVersion);
   let root: Root<T> | undefined;
   return options.makeBridge((tree, dom) => {
     if (root) root.render(tree);
-    else
-      root = options.hydrateRoot(dom, tree, {
+    else {
+      const rootOptions = {
         identifierPrefix: options.snapshot.identifierPrefix,
         onRecoverableError: options.onError,
-      });
+      };
+      if (options.snapshot.renderMode === "client") {
+        if (!options.createRoot)
+          throw new Error("Remote does not support client rendering");
+        root = options.createRoot(dom, rootOptions);
+        root.render(tree);
+      } else root = options.hydrateRoot(dom, tree, rootOptions);
+    }
     return root;
   });
 }

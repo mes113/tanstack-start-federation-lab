@@ -1,20 +1,37 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState, version } from "react";
+import { Await, createFileRoute } from "@tanstack/react-router";
+import { Suspense, useMemo, useState, version } from "react";
+import { createInstance } from "@module-federation/runtime";
+import { createReleaseLoader } from "@lab/bridge-ssr/release";
 import { BridgeIsland } from "@lab/bridge-ssr/react";
-import { getStart18Example } from "../start18-functions";
+import { snapshotPayload } from "@lab/bridge-ssr/composition";
+import { getStart18Example, getStart18Head } from "../start18-functions";
 import { BoundaryFrame } from "../components/HandbookShell";
 import { CodeExample } from "../components/CodeExample";
 
-const load = () => import("start18/export-app");
+const loadCurrent = () => import("start18/export-app");
+const loadRelease = createReleaseLoader<typeof import("start18/export-app")>(
+  "http://127.0.0.1:3009/",
+  createInstance,
+);
 export const Route = createFileRoute("/start-react-versions")({
   validateSearch: (search: Record<string, unknown>) => ({
+    clientOnly: search.clientOnly === true || search.clientOnly === "true",
     value:
       typeof search.value === "string"
         ? search.value.slice(0, 100)
         : "Federated Start 18 SSR",
   }),
-  loaderDeps: ({ search }) => ({ value: search.value }),
-  loader: ({ deps }) => getStart18Example({ data: deps }),
+  loaderDeps: ({ search }) => ({
+    value: search.value,
+    clientOnly: search.clientOnly,
+  }),
+  loader: async ({ deps }) => {
+    // Head assets are known before streaming the shell. Remote data/rendering
+    // remains deferred, so it cannot hold the surrounding document hostage.
+    const head = await getStart18Head();
+    return { head, island: getStart18Example({ data: deps }) };
+  },
+  head: ({ loaderData }) => ({ links: loaderData?.head ?? [] }),
   errorComponent: ({ error }) => (
     <main className="handbook-page">
       <h1>Start & React versions</h1>
@@ -27,8 +44,38 @@ export const Route = createFileRoute("/start-react-versions")({
   component: Example,
 });
 
+function Island({
+  snapshot,
+}: {
+  snapshot: Awaited<ReturnType<typeof getStart18Example>>;
+}) {
+  // The field is absent from pre-release snapshots and null during HMR.
+  const releaseId = (
+    snapshot as typeof snapshot & { releaseId?: string | null }
+  ).releaseId;
+  const load = useMemo(
+    () => (releaseId ? () => loadRelease(releaseId) : loadCurrent),
+    [releaseId],
+  );
+  const payload = snapshotPayload(snapshot);
+  return (
+    <>
+      {snapshot.renderMode === "client" && (
+        <p role="status">
+          Remote SSR unavailable. Recovering this island in the browser.
+        </p>
+      )}
+      <BridgeIsland snapshot={snapshot} load={load} props={snapshot.props} />
+      <p data-testid="bridge-payload">
+        HTML: {payload.htmlBytes} bytes; JSON HTML:{" "}
+        {payload.serializedHtmlBytes} bytes; combined HTML baseline:{" "}
+        {payload.duplicatedHtmlBytes} bytes before compression.
+      </p>
+    </>
+  );
+}
 function Example() {
-  const snapshot = Route.useLoaderData();
+  const { island } = Route.useLoaderData();
   const [count, setCount] = useState(0);
   return (
     <main className="handbook-page react-versions-page">
@@ -46,7 +93,7 @@ function Example() {
       >
         <h2 id="bridge-wrapper-heading">What the wrapper does</h2>
         <p>
-          This example includes a small adapter we wrote in this repository:
+          This example includes a local adapter from this repository:
           <strong> @lab/bridge-ssr</strong>. It connects the HTML rendered by
           the remote on the server to that remote&apos;s React root in the
           browser. The host owns the container. The remote owns the interface
@@ -160,6 +207,13 @@ function Example() {
       <section className="chapter-reading">
         <h2>Try the isolated application</h2>
         <p>
+          <a href="/start-react-versions">SSR and hydration</a>
+          {" · "}
+          <a href="/start-react-versions?clientOnly=true">
+            Try island-only CSR recovery
+          </a>
+        </p>
+        <p>
           The remote produces its HTML using React 18. Its own renderer hydrates
           that same DOM. Change both counters, edit the input, navigate inside
           the remote and call its backend.
@@ -170,14 +224,59 @@ function Example() {
           </button>
         </div>
         <BoundaryFrame owner="Start18">
-          <BridgeIsland
-            snapshot={snapshot}
-            load={load}
-            props={snapshot.props}
-          />
+          <Suspense
+            fallback={
+              <p role="status">
+                Loading remote island; the host shell is ready.
+              </p>
+            }
+          >
+            <Await promise={island}>
+              {(snapshot) => <Island snapshot={snapshot} />}
+            </Await>
+          </Suspense>
         </BoundaryFrame>
       </section>
       <section className="chapter-reading">
+        <h2>Deployment, streaming and trust</h2>
+        <p>
+          A production snapshot selects its exact immutable release at
+          /releases/&lt;releaseId&gt;/mf-manifest.json. The build retains
+          previous assets, gives every release its own container global, chunk
+          namespace and share scope, and refuses to overwrite a release ID. A
+          cached Node module from A therefore selects browser assets from A
+          after B deploys. Missing A is an island error; repeatedly reloading
+          latest B cannot fix it.
+        </p>
+        <p>
+          Keep backend RPCs compatible with retained clients, or route them to
+          retained backend deployments. Static asset retention does not retain a
+          running backend. Dev/HMR uses the current manifest and has no
+          immutable-release guarantee.
+        </p>
+        <p>
+          Remote CSS and classic-script preloads for the entry and expose enter
+          the document head before the shell streams. The host loader returns a
+          promise consumed by Suspense and Await. React 18 resolves remote
+          Suspense and buffers its complete HTML using onAllReady; React 19
+          streams the surrounding shell. No React 18 progressive protocol is
+          spliced into React 19's stream.
+        </p>
+        <p>
+          SSR failure falls back to createRoot for this island. Each instance
+          has its own identifierPrefix; StrictMode replay and reconnect wait for
+          the previous provider's disposal. The payload figures above show the
+          HTML duplication baseline: markup plus a JSON copy, before TanStack
+          wire framing and HTTP compression.
+        </p>
+        <p>
+          This integration fully trusts remote server code and remote HTML.
+          Share scopes are dependency boundaries, not security sandboxes. Only
+          trusted, configured origins may supply manifests, scripts, styles and
+          HTML. Mixed React majors remain outside the official tested Bridge
+          matrix. This repository's adapter and pinned Router integration are
+          still required; this is not built-in Start SSR support.
+        </p>
         <h2>Standalone Start versus embedded Start</h2>
         <p>
           <a href="http://127.0.0.1:3009/">Open standalone React 18 Start</a> ·{" "}
@@ -223,7 +322,7 @@ function Example() {
         <h2>Reuse in your project</h2>
         <CodeExample
           file="apps/host/rsbuild.config.ts"
-          title="Give the React 18 application its own share scope"
+          title="Development configuration; production pins a retained release"
           code={`// Remote federation configuration:
 name: "start18",
 shareScope: "start18-react18",
@@ -238,7 +337,12 @@ remotes: {
     external: "start18@http://127.0.0.1:3009/mf-manifest.json",
     shareScope: "start18-react18",
   },
-}`}
+}
+
+// For production, build Start18 through scripts/start18-release.mjs and
+// set START18_SSR_RELEASE_ID when building the host. Its configuration uses
+// /releases/<id>/mf-manifest.json and a start18-react18-<id> share scope.
+// The snapshot carries that ID so the browser loads the same release.`}
         />
         <CodeExample
           file="apps/start18-remote/src/embedded-router.tsx"
@@ -250,7 +354,8 @@ const router = createRouter({
 });
 router.ssr = { manifest: undefined };
 await router.load();
-// Use this same RouterProvider tree in renderToString and hydrateRoot.
+// Use this same RouterProvider tree in renderToPipeableStream and hydrateRoot.
+// Buffer the remote stream at onAllReady before returning its HTML.
 // The Bridge SSR adapter supplies initial props and identifierPrefix.
 <RouterProvider router={router} />;`}
         />

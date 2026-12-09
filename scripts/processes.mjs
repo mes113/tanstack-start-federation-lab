@@ -3,14 +3,16 @@ import { once } from "node:events";
 import { resolve } from "node:path";
 
 const cli = resolve("node_modules/@rsbuild/core/bin/rsbuild.js");
+const start18Build = resolve("scripts/start18-release.mjs");
 const children = new Set();
 export function start(app, command, env = {}, args = []) {
   const child = spawn(
     process.execPath,
     [
       ...(process.env.LAB_TEST_MODE === "1" ? ["--expose-gc"] : []),
-      cli,
-      command,
+      ...(app === "start18-remote" && command === "build"
+        ? [start18Build]
+        : [cli, command]),
       ...args,
     ],
     {

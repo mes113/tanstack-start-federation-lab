@@ -2,17 +2,23 @@
   "framework": "@tanstack/oracles@0.0.4",
   "seed": 281208,
   "command": "npm run test:oracles",
-  "runId": "9e771bd9225b",
+  "runId": "a051c40f1af8",
   "hashing": "SHA-256 of UTF-8 content with CRLF normalized to LF",
   "inputs": {
-    "packages/bridge-ssr/src/react.tsx": "1ed86bfdbfd03e0137e7d37f9c0844c741c9f96ef5de879e38453331355869a5",
-    "packages/bridge-ssr/src/producer.ts": "92b1cd2c3aeaf1167900663d9f2aacb99e2d45fd43dcbfd716f40e2d624efa54",
-    "packages/bridge-ssr/src/protocol.ts": "d6788daaa35a03f8c89251ac06b60b193df8e4f91daf25366cc87868541d326f",
-    "oracles/bridge-island.oracle.tsx": "411e6a0279b859819aea266ef280f630f4c16c9a91210d7f975572e87d2edb5c",
-    "oracles/bridge-producer.oracle.tsx": "502f1b79a2d1a41f576f050771cd5793608e83964ebd831adfcdc9182569c185",
+    "packages/bridge-ssr/src/react.tsx": "38694a10168f3ae653ae0505283e6cc1a9c1089cba9cf71055de16af267db4ec",
+    "packages/bridge-ssr/src/producer.ts": "2febf8fe8742d2fc57cc141755807566fced7cdc20701b9f522d30f7a5fa6757",
+    "packages/bridge-ssr/src/protocol.ts": "205dfc5c5648443d199348cd4baa611559d78e5d88aa7ba24f1038854b49b9b7",
+    "oracles/bridge-island.oracle.tsx": "2e8de3d43533a0eb35bf15159f36335abef772b53f1efaba4a2f0bb08eb6e55f",
+    "oracles/bridge-producer.oracle.tsx": "3961f078c5f14a3506ee737dabab8141bf77e84a7deaf8495976fd18f0be3b97",
     "vitest.oracle.config.ts": "60f2ceeae6d092e32a38366f9b54851dcb2e9f5be09723b5983abd30c991c7c7",
     "oracles/mutants/island.json": "b2580aaf917d77044f3315370d719d800b31c5c33b38be3fd89e949add3f193d",
-    "oracles/mutants/producer.json": "b8f05e83911de70b43ae4aa937c0ff28c119f49c92a80b14ff8faf3da6f8f895"
+    "oracles/mutants/producer.json": "b8f05e83911de70b43ae4aa937c0ff28c119f49c92a80b14ff8faf3da6f8f895",
+    "packages/bridge-ssr/src/release.ts": "4a212fbe49b0412bf14bfc83ceb97fdf4d5989fc02ef5ccba7725dd1844120dd",
+    "oracles/bridge-recovery.oracle.tsx": "7c5ac1c420105a83b86c4c9bac1b4a2dce4b5890a95364e7f4527eda2a973aeb",
+    "oracles/bridge-release.oracle.tsx": "382a826172a5e9afc4402ad5cb6440cdad73a0fd5320402fb184ee758a3a0bbf",
+    "oracles/mutants/release.json": "b377f9b562d869fb622f2b6a5b748429c2387285c0ac704f3246b8d62158db5e",
+    "oracles/mutants/recovery.json": "4ec4b42da08bbfc07976c2f0573aed2adb5ec3950526fbb279d41df6a4b6426a",
+    "scripts/oracle-report.mjs": "b1cc51db980406de25f49d27929fc93c5bfbbaef6c5031eebee1883bcffd96b0"
   },
   "baseline": [
     {
@@ -26,16 +32,28 @@
       "passed": 126,
       "failed": 0,
       "skipped": 0
+    },
+    {
+      "file": "oracles/bridge-recovery.oracle.tsx",
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "oracles/bridge-release.oracle.tsx",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0
     }
   ],
   "totals": {
     "version": 1,
-    "files": 2,
-    "passed": 303,
+    "files": 4,
+    "passed": 378,
     "failed": 0,
     "skipped": 0,
-    "mutants": 119,
-    "killed": 115,
+    "mutants": 163,
+    "killed": 159,
     "gaps": 4,
     "other": 0,
     "provisional": false,
@@ -59,6 +77,24 @@
       "outcome": "killed",
       "by": ["ssr-request-output > fixed seed 281208: double-failure"],
       "laws": ["ssr-request-output"]
+    },
+    {
+      "id": "rehydrate-destroyed-dom",
+      "outcome": "killed",
+      "by": ["reconnect-after-disposal > fixed seed 281210: strict"],
+      "laws": ["reconnect-after-disposal"]
+    },
+    {
+      "id": "unawaited-buffered-html",
+      "outcome": "killed",
+      "by": ["buffered-server-renderer > fixed seed 281210: rejected"],
+      "laws": ["buffered-server-renderer"]
+    },
+    {
+      "id": "mutable-release-manifest",
+      "outcome": "killed",
+      "by": ["snapshot-release-selection > fixed seed 281209: skew"],
+      "laws": ["snapshot-release-selection"]
     }
   ],
   "gaps": [
@@ -79,9 +115,9 @@
       "outcome": "survived"
     },
     {
-      "id": "packages/bridge-ssr/src/react.tsx:M64",
+      "id": "packages/bridge-ssr/src/react.tsx:M69",
       "source": "packages/bridge-ssr/src/react.tsx",
-      "line": 94,
+      "line": 105,
       "original": "?.",
       "replacement": ".",
       "outcome": "survived"
@@ -89,7 +125,7 @@
     {
       "id": "packages/bridge-ssr/src/producer.ts:M25",
       "source": "packages/bridge-ssr/src/producer.ts",
-      "line": 59,
+      "line": 62,
       "original": "cause: cleanupError",
       "replacement": "",
       "outcome": "survived"

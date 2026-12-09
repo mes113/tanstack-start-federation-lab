@@ -1,5 +1,6 @@
 import { useId, useState, version } from "react";
 import { getStart18Data, type Start18Data } from "./functions";
+import "./island.css";
 export function Panel({ initialData }: { initialData: Start18Data }) {
   const [data, setData] = useState(initialData);
   const [count, setCount] = useState(0);
@@ -17,7 +18,7 @@ export function Panel({ initialData }: { initialData: Start18Data }) {
   }
   return (
     <article
-      className="legacy-counter"
+      className="legacy-counter start18-panel"
       data-testid="start18-panel"
       data-react-version={version}
     >

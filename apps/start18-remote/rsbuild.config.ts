@@ -1,34 +1,19 @@
-import { defineConfig } from "@rsbuild/core";
+﻿import { defineConfig } from "@rsbuild/core";
 import { pluginReact } from "@rsbuild/plugin-react";
 import { tanstackStart } from "@tanstack/react-start/plugin/rsbuild";
 import { tanstackStartModuleFederation } from "@module-federation/tanstack/rsbuild";
 import { createRequire } from "node:module";
 import { dirname } from "node:path";
-import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { start18Release } from "../../packages/bridge-ssr/src/release";
 const require = createRequire(import.meta.url);
-const buildId = createHash("sha256")
-  .update(
-    [
-      "src/Panel.tsx",
-      "src/export-app.tsx",
-      "src/ssr.tsx",
-      "src/functions.ts",
-      "src/embedded-router.tsx",
-      "package.json",
-      "rsbuild.config.ts",
-      "tsconfig.build.json",
-      "../../packages/bridge-ssr/src/producer.ts",
-      "../../packages/bridge-ssr/src/protocol.ts",
-    ]
-      .map((file) => readFileSync(new URL(file, import.meta.url)))
-      .join("\n"),
-  )
-  .digest("hex")
-  .slice(0, 16);
+const releaseId = process.env.START18_RELEASE_ID;
+const release = releaseId
+  ? start18Release(releaseId, "http://127.0.0.1:3009/")
+  : null;
 export default defineConfig({
   tools: {
     rspack: {
+      output: { uniqueName: release?.name ?? "start18" },
       module: {
         rules:
           process.env.START18_STRICT_EXPORTS === "1"
@@ -52,7 +37,10 @@ export default defineConfig({
   },
   source: {
     tsconfigPath: "./tsconfig.build.json",
-    define: { START18_BUILD_ID: JSON.stringify(buildId) },
+    define: {
+      START18_BUILD_ID: JSON.stringify(releaseId ?? "development"),
+      START18_RELEASE_ID: JSON.stringify(releaseId ?? null),
+    },
   },
   dev: { lazyCompilation: false },
   server: {
@@ -67,15 +55,40 @@ export default defineConfig({
     ...tanstackStartModuleFederation({
       federation: {
         name: "start18",
-        shareScope: "start18-react18",
+        library: { type: "var", name: release?.name ?? "start18" },
+        shareScope: release?.shareScope ?? "start18-react18",
+        shared: {
+          react: {
+            singleton: true,
+            requiredVersion: "18.3.1",
+            strictVersion: true,
+          },
+          "react-dom": {
+            singleton: true,
+            requiredVersion: "18.3.1",
+            strictVersion: true,
+          },
+        },
         dev: { disableDynamicRemoteTypeHints: true },
         exposes: {
           "./export-app": "./src/export-app.tsx",
           "./ssr": "./src/ssr.tsx",
+          ...(process.env.START18_BOUNDARY_PROBE === "1"
+            ? {
+                "./boundary-probe": "../../tests/fixtures/start18-boundary.tsx",
+              }
+            : {}),
         },
         dts: { generateTypes: { abortOnError: true }, consumeTypes: false },
       },
-      server: true,
+      client: {
+        chunkLoadingGlobal: `chunk_${release?.name ?? "start18"}`,
+        exposes: {
+          "./export-app": "./src/export-app.tsx",
+          "./ssr": "./src/ssr.client.ts",
+        },
+      },
+      server: { library: { type: "commonjs-module" } },
     }),
   ],
 });

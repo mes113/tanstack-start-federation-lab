@@ -33,6 +33,9 @@ export function summarizeOracleResults(results) {
         "original-json-key",
         "constant-mount-key",
         "original-cleanup-overrides-render",
+        "mutable-release-manifest",
+        "rehydrate-destroyed-dom",
+        "unawaited-buffered-html",
       ].every((id) => regressions.some((mutant) => mutant.authoredId === id)) &&
       regressions.every((mutant) => mutant.outcome === "killed"),
   };
@@ -50,7 +53,7 @@ async function main() {
       "--package",
       ".",
       "--source",
-      "packages/bridge-ssr/src/react.tsx,packages/bridge-ssr/src/producer.ts,packages/bridge-ssr/src/protocol.ts",
+      "packages/bridge-ssr/src/react.tsx,packages/bridge-ssr/src/producer.ts,packages/bridge-ssr/src/protocol.ts,packages/bridge-ssr/src/release.ts",
       "--config",
       "vitest.oracle.config.ts",
       "--seed",

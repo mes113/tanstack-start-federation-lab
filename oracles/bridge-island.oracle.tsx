@@ -411,6 +411,7 @@ const dataHistories = {
 
 oracleProperty({
   id: "snapshot-data",
+  work: { ratio: 1.01 },
   owns: ["packages/bridge-ssr/src/react.tsx#BridgeIsland"],
   law: {
     statement:

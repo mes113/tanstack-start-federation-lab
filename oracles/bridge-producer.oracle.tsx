@@ -526,6 +526,8 @@ async function hydrationDriver(p: Hydration, observe: Observe) {
 }
 oracleProperty({
   id: "hydration-version-guard",
+  // The directive measured 31 -> 32 site evaluations when || becomes &&.
+  work: { ratio: 1.03 },
   owns: ["packages/bridge-ssr/src/producer.ts#createHydratingProvider"],
   law: {
     statement:

@@ -6,7 +6,10 @@
   "exports": {
     "./protocol": "./src/protocol.ts",
     "./producer": "./src/producer.ts",
-    "./react": "./src/react.tsx"
+    "./react": "./src/react.tsx",
+    "./release": "./src/release.ts",
+    "./composition": "./src/composition.ts",
+    "./server": "./src/server.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

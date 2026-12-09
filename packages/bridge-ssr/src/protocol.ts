@@ -6,6 +6,8 @@ export interface Snapshot<P> {
   identifierPrefix: string;
   html: string;
   props: P;
+  renderMode?: "client";
+  releaseId?: string | null;
 }
 export interface BridgeInfo<P> {
   dom: HTMLElement;

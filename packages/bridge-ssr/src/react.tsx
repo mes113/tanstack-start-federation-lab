@@ -39,6 +39,8 @@ function ConnectedIsland<P>({ snapshot, load, props }: IslandProps<P>) {
   const [initialSnapshot] = useState(snapshot);
   const dom = useRef<HTMLDivElement>(null);
   const currentProps = useRef(props);
+  const disposal = useRef<Promise<void> | undefined>(undefined);
+  const connected = useRef(false);
   currentProps.current = props;
   const connection = useRef<{
     update: () => void;
@@ -60,8 +62,17 @@ function ConnectedIsland<P>({ snapshot, load, props }: IslandProps<P>) {
     };
     void load()
       .then(async (module) => {
+        // A previous effect may still be awaiting a Bridge render. Its root
+        // must finish disposal before another provider can own this element.
+        await disposal.current;
         if (cancelled) return;
-        provider = module.createSsrProvider(initialSnapshot, fail);
+        provider = module.createSsrProvider(
+          connected.current
+            ? { ...initialSnapshot, renderMode: "client" }
+            : initialSnapshot,
+          fail,
+        );
+        connected.current = true;
         const render = (next: P) =>
           provider!.render({
             dom: element,
@@ -88,7 +99,7 @@ function ConnectedIsland<P>({ snapshot, load, props }: IslandProps<P>) {
       cancelled = true;
       connection.current = null;
       // Queue cleanup after any outstanding Bridge render has registered its root.
-      void pending
+      disposal.current = pending
         .catch(() => {})
         .then(() =>
           provider?.destroy({

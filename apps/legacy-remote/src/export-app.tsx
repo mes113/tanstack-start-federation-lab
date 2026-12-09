@@ -1,6 +1,6 @@
 import { createBridgeComponent } from "@module-federation/bridge-react/v18";
 import { useEffect, version, type ReactNode } from "react";
-import { hydrateRoot, type Root } from "react-dom/client";
+import { createRoot, hydrateRoot, type Root } from "react-dom/client";
 import { createHydratingProvider } from "@lab/bridge-ssr/producer";
 import type { Snapshot } from "@lab/bridge-ssr/protocol";
 import { App, type CounterProps } from "./App";
@@ -54,6 +54,7 @@ export function createSsrProvider(
     buildId,
     reactVersion: version,
     hydrateRoot,
+    createRoot,
     onError,
     makeBridge: (render) => makeBridge(render, signalReady),
   });

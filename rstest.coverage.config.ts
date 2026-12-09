@@ -11,6 +11,8 @@ export default defineConfig({
         "tests/doctor.test.ts",
         "tests/insights.test.ts",
         "tests/remote-errors.test.ts",
+        "tests/releases.test.ts",
+        "tests/bridge-composition.test.ts",
       ],
     },
     "./rstest.components.config.ts",

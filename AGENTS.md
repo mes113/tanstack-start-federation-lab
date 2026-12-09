@@ -24,7 +24,7 @@ optimization project.
   small scripts and show what they print. Every law and every finding comes
   with a probe that can be rerun.
 - **Propose the laws, then build only the approved ones.** Each law is a
-  "For every â€¦" sentence with where its promise is written: the docs, a
+  "For every …" sentence with where its promise is written: the docs, a
   test, or a maintainer's decision. A question nobody has decided is fine:
   state it as a limit.
 - **Red first, like TDD, but the oracle goes red.** A bug becomes a law and

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "rehydrate-destroyed-dom",
+    "source": "packages/bridge-ssr/src/react.tsx",
+    "find": "connected.current\n            ? { ...initialSnapshot, renderMode: \"client\" }\n            : initialSnapshot",
+    "replace": "initialSnapshot",
+    "intent": "Hydrate an empty container after the previous renderer destroyed it",
+    "author": "Codex regression control"
+  },
+  {
+    "id": "unawaited-buffered-html",
+    "source": "packages/bridge-ssr/src/producer.ts",
+    "find": "html: await html",
+    "replace": "html: html as string",
+    "intent": "Return an unresolved HTML promise from a buffered renderer",
+    "author": "Codex regression control"
+  }
+]

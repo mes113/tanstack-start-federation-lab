@@ -4,7 +4,7 @@
   "type": "module",
   "sideEffects": false,
   "scripts": {
-    "build": "rsbuild build",
+    "build": "node ../../scripts/start18-release.mjs",
     "dev": "rsbuild dev",
     "preview": "rsbuild preview",
     "typecheck": "tsc --noEmit"

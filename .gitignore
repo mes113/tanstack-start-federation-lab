@@ -10,4 +10,8 @@ test-results/
 playwright-report/
 coverage/
 coverage-base/
+.release-artifacts/
+.oracle-gaps-*/
+.agents/skills/
+oracles-feedback.md
 *.log

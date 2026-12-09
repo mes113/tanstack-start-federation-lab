@@ -70,7 +70,8 @@ test("React 18 hydrates existing island DOM and preserves its state across React
       release = resolve;
     });
     await page.route(`${remote}/**`, async (route) => {
-      await gate;
+      // Head CSS is allowed through; only delay the remote renderer scripts.
+      if (route.request().resourceType() === "script") await gate;
       await route.continue();
     });
     await page.goto(`${host}/start-react-versions`, {
@@ -124,6 +125,39 @@ test("React 18 hydrates existing island DOM and preserves its state across React
       .click();
     await expect(page.getByTestId("bridge-status")).toContainText("Hydrated");
     expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
+test("client-only island recovery keeps the host interactive and remote assets are announced in head", async ({
+  browser,
+}) => {
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    await page.goto(
+      `${host}/start-react-versions?clientOnly=true&value=client-recovery`,
+    );
+    await expect(page.getByTestId("start18-value")).toHaveText(
+      "client-recovery",
+    );
+    await expect(page.getByTestId("bridge-status")).toContainText("Hydrated");
+    await page
+      .getByRole("button", { name: "Host React 19 count: 0", exact: true })
+      .click();
+    await expect(
+      page.getByRole("button", { name: "Host React 19 count: 1", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.locator('head link[rel="stylesheet"][href*="3009/"]'),
+    ).not.toHaveCount(0);
+    await expect(
+      page.locator('head link[rel="preload"][as="script"][href*="3009/"]'),
+    ).not.toHaveCount(0);
+    await expect(page.getByTestId("bridge-payload")).toContainText(
+      "HTML: 0 bytes",
+    );
   } finally {
     await context.close();
   }

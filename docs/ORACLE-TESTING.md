@@ -2,12 +2,13 @@
 
 Run `npm run typecheck:oracles` and `npm run test:oracles` after `npm ci`.
 The second command runs Vitest through `oracle-gaps`, with seed 281208 and
-three authored regression controls. Rstest remains the unit/component runner.
+six authored regression controls. Rstest remains the unit/component runner.
 
-The two oracle files cover immutable snapshot boundaries, preservation of
+The four oracle files cover immutable snapshot boundaries, preservation of
 remote-owned DOM, hydration order, provider cleanup and visible failures;
 request-local SSR output, concurrent request cleanup, deployment version guards
-and the hydration root lifetime. Their approved laws and limits are documented
+and the hydration root lifetime; immutable release selection, effect reconnection,
+explicit client-root selection and async HTML buffering. Their laws and limits are documented
 at the top of each oracle file.
 
 Exploration reproduced and fixed three failure classes:
@@ -20,7 +21,9 @@ Exploration reproduced and fixed three failure classes:
 
 Each defect was reproduced before its production fix. The committed authored
 mutants restore the old JSON key, reuse one constant key, and restore cleanup
-failure precedence. The oracle rejects all three. The versioned evidence in
+failure precedence. Further controls restore a mutable release manifest,
+rehydration of destroyed DOM and an unawaited HTML Promise. The oracle checks
+all six. The versioned evidence in
 `oracles/evidence/bridge-ssr.json` pins the inputs by normalized SHA-256 hashes;
 historical RED logs were local exploratory artifacts, not portable CI evidence.
 
@@ -45,14 +48,14 @@ can show zero unit line coverage while their separate oracle laws pass.
 
 ## Remaining gaps and limits
 
-The recorded run passes 303 tests and rejects 115 of 119 mutants, with four gaps:
+The recorded run passes 378 tests and rejects 159 of 163 mutants, with four gaps:
 
 - `BridgeIsland:M5`: omitting the initial snapshot field causes an additional
   internal render before commit. The adopted laws do not bound that render work.
 - `BridgeIsland:M13`: decrementing instead of incrementing the revision still
   gives every replacement snapshot a fresh key. The laws do not prescribe key
   direction.
-- `ConnectedIsland:M64`: removing optional chaining produces an internally caught
+- `ConnectedIsland:M69`: removing optional chaining produces an internally caught
   error when unmount happens before a provider exists. The adopted cancellation
   behavior suppresses its visible effect.
 - `renderBridgeSnapshot:M25`: omitting `AggregateError.cause` retains both causes
@@ -61,9 +64,11 @@ The recorded run passes 303 tests and rejects 115 of 119 mutants, with four gaps
 
 The first three are allowed implementation alternatives under the adopted laws;
 they remain open in the framework report. The fourth needs a contract decision.
-The suite is not a claim of zero gaps, browser compatibility, streaming support
-or complete SSR integration coverage. Producer dependencies are controlled test
-doubles; the island oracle uses React in jsdom.
+The suite is not a claim of zero gaps or complete SSR integration coverage.
+Producer dependencies are controlled test doubles; the island oracle uses React
+in jsdom. Separate Rstest tests now exercise actual Bridge/React 18 containers,
+Router's retained/omitted boundary, buffered React 18 Suspense, React 19 host-shell
+streaming and real browser loading/hydration across retained releases A and B.
 
 Installed setup: `@tanstack/oracles` 0.0.4, Vitest 4.1.12, fast-check 4.11.0,
 and `@tanstack/eslint-plugin-oracles` 0.0.1. Oracle-specific ESLint checks remain

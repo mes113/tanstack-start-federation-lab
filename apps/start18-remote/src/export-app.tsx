@@ -1,16 +1,19 @@
 import { createBridgeComponent } from "@module-federation/bridge-react/v18";
 import { RouterProvider } from "@tanstack/react-router";
 import { useEffect, version, type ReactNode } from "react";
-import { hydrateRoot, type Root } from "react-dom/client";
+import { createRoot, hydrateRoot, type Root } from "react-dom/client";
 import { createHydratingProvider } from "@lab/bridge-ssr/producer";
 import type { Snapshot } from "@lab/bridge-ssr/protocol";
 import type { Start18Data } from "./functions";
 import { createEmbeddedRouter } from "./embedded-router";
 export interface AppProps {
-  initialData: Start18Data;
+  initialData?: Start18Data;
+  value?: string;
 }
 declare const START18_BUILD_ID: string;
+declare const START18_RELEASE_ID: string | null;
 export const buildId = START18_BUILD_ID;
+export const releaseId = START18_RELEASE_ID;
 export function makeBridge(
   render: (tree: ReactNode, dom: HTMLElement) => Root,
   ready?: () => void,
@@ -37,7 +40,14 @@ export function makeBridge(
       props: AppProps;
     }) {
       if (!router) {
-        router = createEmbeddedRouter(info.props.initialData);
+        const initialData =
+          info.props.initialData ??
+          (await (
+            await import("./functions")
+          ).getStart18Data({
+            data: { value: info.props.value ?? "Client recovery" },
+          }));
+        router = createEmbeddedRouter(initialData);
         await router.load();
       }
       await provider.render({ ...info });
@@ -60,6 +70,7 @@ export function createSsrProvider(
     buildId,
     reactVersion: version,
     hydrateRoot,
+    createRoot,
     onError,
     makeBridge: (render) => makeBridge(render, signalReady),
   });
