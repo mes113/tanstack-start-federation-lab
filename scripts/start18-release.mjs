@@ -2,8 +2,11 @@ import { randomBytes } from "node:crypto";
 import {
   cp,
   mkdir,
+  mkdtemp,
   readFile,
   readdir,
+  rename,
+  rm,
   stat,
   writeFile,
 } from "node:fs/promises";
@@ -32,21 +35,26 @@ export async function publishStart18Release({ client, archive, releaseId }) {
     throw new Error("Manifest does not belong to this release");
   manifest.metaData.buildInfo.buildVersion = releaseId;
   await writeFile(manifestPath, JSON.stringify(manifest, null, 2));
-  await mkdir(archive, { recursive: true });
-  await cp(client, destination, {
-    recursive: true,
-    errorOnExist: true,
-    force: false,
-    // Older restored releases must not be copied inside the new release.
-    filter: (source) => source !== join(client, "releases"),
-  });
+  const staging = join(archive, ".staging");
+  await mkdir(staging, { recursive: true });
+  const pending = await mkdtemp(join(staging, releaseId + "-"));
+  try {
+    await cp(client, pending, {
+      recursive: true,
+      // Older restored releases must not be copied inside the new release.
+      filter: (source) => source !== join(client, "releases"),
+    });
+    await rename(pending, destination);
+  } finally {
+    await rm(pending, { recursive: true, force: true });
+  }
   await restoreStart18Releases({ client, archive });
 }
 
 export async function restoreStart18Releases({ client, archive }) {
   const releases = await readdir(archive, { withFileTypes: true });
   for (const release of releases) {
-    if (!release.isDirectory()) continue;
+    if (!release.isDirectory() || release.name === ".staging") continue;
     start18Release(release.name, "http://127.0.0.1:3009/");
     await cp(
       join(archive, release.name),

@@ -2,10 +2,10 @@
   "framework": "@tanstack/oracles@0.0.4",
   "seed": 281208,
   "command": "npm run test:oracles",
-  "runId": "a051c40f1af8",
+  "runId": "7b8f5eeb2908",
   "hashing": "SHA-256 of UTF-8 content with CRLF normalized to LF",
   "inputs": {
-    "packages/bridge-ssr/src/react.tsx": "38694a10168f3ae653ae0505283e6cc1a9c1089cba9cf71055de16af267db4ec",
+    "packages/bridge-ssr/src/react.tsx": "c3f2b3abc809a472584633cd23d1df69e9a1d474da9cb3deb566835f313e1cb8",
     "packages/bridge-ssr/src/producer.ts": "2febf8fe8742d2fc57cc141755807566fced7cdc20701b9f522d30f7a5fa6757",
     "packages/bridge-ssr/src/protocol.ts": "205dfc5c5648443d199348cd4baa611559d78e5d88aa7ba24f1038854b49b9b7",
     "oracles/bridge-island.oracle.tsx": "2e8de3d43533a0eb35bf15159f36335abef772b53f1efaba4a2f0bb08eb6e55f",
@@ -14,11 +14,11 @@
     "oracles/mutants/island.json": "b2580aaf917d77044f3315370d719d800b31c5c33b38be3fd89e949add3f193d",
     "oracles/mutants/producer.json": "b8f05e83911de70b43ae4aa937c0ff28c119f49c92a80b14ff8faf3da6f8f895",
     "packages/bridge-ssr/src/release.ts": "4a212fbe49b0412bf14bfc83ceb97fdf4d5989fc02ef5ccba7725dd1844120dd",
-    "oracles/bridge-recovery.oracle.tsx": "7c5ac1c420105a83b86c4c9bac1b4a2dce4b5890a95364e7f4527eda2a973aeb",
+    "oracles/bridge-recovery.oracle.tsx": "bdc5e65670a62733dd83f3b5886ef8fb48ebecf5b0f2fc522b4edd5f2e202101",
     "oracles/bridge-release.oracle.tsx": "382a826172a5e9afc4402ad5cb6440cdad73a0fd5320402fb184ee758a3a0bbf",
     "oracles/mutants/release.json": "b377f9b562d869fb622f2b6a5b748429c2387285c0ac704f3246b8d62158db5e",
-    "oracles/mutants/recovery.json": "4ec4b42da08bbfc07976c2f0573aed2adb5ec3950526fbb279d41df6a4b6426a",
-    "scripts/oracle-report.mjs": "b1cc51db980406de25f49d27929fc93c5bfbbaef6c5031eebee1883bcffd96b0"
+    "oracles/mutants/recovery.json": "cb39f9e3022dede2684ef847d7112ce0adce0b1c7447212ff16ef50ecdd82d1b",
+    "scripts/oracle-report.mjs": "6d916fff60d095943c4856c4c838be2cf836f7158c47a7b7b7e6f93c111dfffa"
   },
   "baseline": [
     {
@@ -52,9 +52,9 @@
     "passed": 378,
     "failed": 0,
     "skipped": 0,
-    "mutants": 163,
-    "killed": 159,
-    "gaps": 4,
+    "mutants": 169,
+    "killed": 166,
+    "gaps": 3,
     "other": 0,
     "provisional": false,
     "regressionsPassed": true
@@ -77,6 +77,22 @@
       "outcome": "killed",
       "by": ["ssr-request-output > fixed seed 281208: double-failure"],
       "laws": ["ssr-request-output"]
+    },
+    {
+      "id": "stale-retry-alert",
+      "outcome": "killed",
+      "by": [
+        "cancelled-render-cannot-publish-success > fixed seed 281210: pending-replacement"
+      ],
+      "laws": ["cancelled-render-cannot-publish-success"]
+    },
+    {
+      "id": "lost-disposal-barrier",
+      "outcome": "killed",
+      "by": [
+        "cancelled-render-cannot-publish-success > fixed seed 281210: pending-replacement"
+      ],
+      "laws": ["cancelled-render-cannot-publish-success"]
     },
     {
       "id": "rehydrate-destroyed-dom",
@@ -112,14 +128,6 @@
       "line": 34,
       "original": "+",
       "replacement": "-",
-      "outcome": "survived"
-    },
-    {
-      "id": "packages/bridge-ssr/src/react.tsx:M69",
-      "source": "packages/bridge-ssr/src/react.tsx",
-      "line": 105,
-      "original": "?.",
-      "replacement": ".",
       "outcome": "survived"
     },
     {

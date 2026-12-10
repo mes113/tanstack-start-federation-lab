@@ -92,17 +92,23 @@ function ConnectedIsland<P>({ snapshot, load, props }: IslandProps<P>) {
         };
         connection.current = { update };
         if (currentProps.current !== initialSnapshot.props) update();
-        if (!failed) setStatus("Hydrated · remote React owns this DOM");
+        if (!failed) {
+          setError(false);
+          setStatus("Hydrated · remote React owns this DOM");
+        }
       })
       .catch(fail);
     return () => {
       cancelled = true;
       connection.current = null;
+      // An interrupted load never owned this element. Preserve its predecessor's disposal.
+      const owner = provider;
+      if (!owner) return;
       // Queue cleanup after any outstanding Bridge render has registered its root.
       disposal.current = pending
         .catch(() => {})
         .then(() =>
-          provider?.destroy({
+          owner.destroy({
             dom: element,
             moduleName: initialSnapshot.moduleName,
           }),

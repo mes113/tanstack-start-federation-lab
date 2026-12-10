@@ -36,6 +36,8 @@ export function summarizeOracleResults(results) {
         "mutable-release-manifest",
         "rehydrate-destroyed-dom",
         "unawaited-buffered-html",
+        "lost-disposal-barrier",
+        "stale-retry-alert",
       ].every((id) => regressions.some((mutant) => mutant.authoredId === id)) &&
       regressions.every((mutant) => mutant.outcome === "killed"),
   };

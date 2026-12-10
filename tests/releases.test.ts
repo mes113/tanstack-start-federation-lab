@@ -1,9 +1,10 @@
-import { expect, test } from "@rstest/core";
+import { expect, rstest, test } from "@rstest/core";
 import { createInstance } from "@module-federation/runtime";
 import { randomBytes } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import {
+  cp,
   mkdtemp,
   mkdir,
   readFile,
@@ -24,6 +25,89 @@ import {
 } from "../scripts/start18-release.mjs";
 
 const id = () => randomBytes(16).toString("hex");
+
+rstest.mock("node:fs/promises", () => {
+  const fs = process.getBuiltinModule(
+    "node:fs/promises",
+  ) as typeof import("node:fs/promises");
+  return { ...fs, cp: rstest.fn(fs.cp) };
+});
+
+test("an interrupted copy stays private and the same release can be retried", async () => {
+  const fixture = await mkdtemp(join(tmpdir(), "mfa-release-interrupted-"));
+  const client = join(fixture, "client");
+  const archive = join(fixture, "archive");
+  const releaseId = id();
+  try {
+    await mkdir(client);
+    await writeFile(
+      join(client, "mf-manifest.json"),
+      JSON.stringify({
+        metaData: { globalName: `start18_${releaseId}`, buildInfo: {} },
+      }),
+    );
+    await writeFile(join(client, "remoteEntry.js"), "complete");
+    rstest.mocked(cp).mockImplementationOnce(async (_source, target) => {
+      await mkdir(target, { recursive: true });
+      await writeFile(join(String(target), "partial.js"), "incomplete");
+      await restoreStart18Releases({ client, archive });
+      throw new Error("copy interrupted");
+    });
+    await expect(
+      publishStart18Release({ client, archive, releaseId }),
+    ).rejects.toThrow("copy interrupted");
+    for (const dir of [archive, join(client, "releases")]) {
+      await expect(stat(join(dir, releaseId))).rejects.toMatchObject({
+        code: "ENOENT",
+      });
+    }
+    await publishStart18Release({ client, archive, releaseId });
+    expect(
+      await readFile(join(archive, releaseId, "remoteEntry.js"), "utf8"),
+    ).toBe("complete");
+  } finally {
+    await rm(fixture, { recursive: true, force: true });
+  }
+});
+
+test("concurrent publishers cannot replace the winning release", async () => {
+  const fixture = await mkdtemp(join(tmpdir(), "mfa-release-race-"));
+  const archive = join(fixture, "archive");
+  const releaseId = id();
+  const builds = ["build-a", "build-b"];
+  try {
+    for (const build of builds) {
+      const client = join(fixture, build);
+      await mkdir(client);
+      await writeFile(
+        join(client, "mf-manifest.json"),
+        JSON.stringify({
+          metaData: { globalName: `start18_${releaseId}`, buildInfo: {} },
+        }),
+      );
+      await writeFile(join(client, "remoteEntry.js"), build);
+    }
+    const results = await Promise.allSettled(
+      builds.map((build) =>
+        publishStart18Release({
+          client: join(fixture, build),
+          archive,
+          releaseId,
+        }),
+      ),
+    );
+    const winners = builds.filter(
+      (_, index) => results[index].status === "fulfilled",
+    );
+    const retained = await readFile(
+      join(archive, releaseId, "remoteEntry.js"),
+      "utf8",
+    );
+    expect(winners).toEqual([retained]);
+  } finally {
+    await rm(fixture, { recursive: true, force: true });
+  }
+});
 
 test("production preview loads without build environment while production builds still require a release", async () => {
   // Load the real config through Rsbuild without starting any application server.

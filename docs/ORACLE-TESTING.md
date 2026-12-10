@@ -2,7 +2,7 @@
 
 Run `npm run typecheck:oracles` and `npm run test:oracles` after `npm ci`.
 The second command runs Vitest through `oracle-gaps`, with seed 281208 and
-six authored regression controls. Rstest remains the unit/component runner.
+eight authored regression controls. Rstest remains the unit/component runner.
 
 The four oracle files cover immutable snapshot boundaries, preservation of
 remote-owned DOM, hydration order, provider cleanup and visible failures;
@@ -22,8 +22,10 @@ Exploration reproduced and fixed three failure classes:
 Each defect was reproduced before its production fix. The committed authored
 mutants restore the old JSON key, reuse one constant key, and restore cleanup
 failure precedence. Further controls restore a mutable release manifest,
-rehydration of destroyed DOM and an unawaited HTML Promise. The oracle checks
-all six. The versioned evidence in
+rehydration of destroyed DOM and an unawaited HTML Promise. Two controls exercise
+interrupted reconnections. One discards pending disposal before the replacement
+owns the DOM. The other retains the previous alert after a successful retry.
+The versioned evidence in
 `oracles/evidence/bridge-ssr.json` pins the inputs by normalized SHA-256 hashes;
 historical RED logs were local exploratory artifacts, not portable CI evidence.
 
@@ -48,22 +50,19 @@ can show zero unit line coverage while their separate oracle laws pass.
 
 ## Remaining gaps and limits
 
-The recorded run passes 378 tests and rejects 159 of 163 mutants, with four gaps:
+The recorded run passes 378 tests and rejects 166 of 169 mutants, with three gaps:
 
 - `BridgeIsland:M5`: omitting the initial snapshot field causes an additional
   internal render before commit. The adopted laws do not bound that render work.
 - `BridgeIsland:M13`: decrementing instead of incrementing the revision still
   gives every replacement snapshot a fresh key. The laws do not prescribe key
   direction.
-- `ConnectedIsland:M69`: removing optional chaining produces an internally caught
-  error when unmount happens before a provider exists. The adopted cancellation
-  behavior suppresses its visible effect.
 - `renderBridgeSnapshot:M25`: omitting `AggregateError.cause` retains both causes
   in `.errors`. The current implementation sets `.cause` to the cleanup error;
   whether that extra field should be guaranteed remains an open API question.
 
-The first three are allowed implementation alternatives under the adopted laws;
-they remain open in the framework report. The fourth needs a contract decision.
+The first two are allowed implementation alternatives under the adopted laws;
+they remain open in the framework report. The third needs a contract decision.
 The suite is not a claim of zero gaps or complete SSR integration coverage.
 Producer dependencies are controlled test doubles; the island oracle uses React
 in jsdom. Separate Rstest tests now exercise actual Bridge/React 18 containers,

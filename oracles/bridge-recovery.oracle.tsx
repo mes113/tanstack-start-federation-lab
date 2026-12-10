@@ -29,7 +29,10 @@ import {
   createHydratingProvider,
   renderBridgeSnapshot,
 } from "../packages/bridge-ssr/src/producer";
-import type { Snapshot } from "../packages/bridge-ssr/src/protocol";
+import type {
+  RemoteModule,
+  Snapshot,
+} from "../packages/bridge-ssr/src/protocol";
 
 const authority =
   "Decision by Aleks (GitHub mes113), 2026-12-09: implement Nsttt's PR 28 recommendations.";
@@ -48,7 +51,10 @@ oracleProperty({
     limits,
   },
   histories: {
-    arbitrary: fc.record({ value: fc.string({ maxLength: 20 }) }),
+    arbitrary: fc.record({
+      value: fc.string({ maxLength: 20 }),
+      interruptions: fc.integer({ min: 0, max: 3 }),
+    }),
     runs: 10,
     fixedSeeds: [281210],
     bases: 1,
@@ -57,11 +63,22 @@ oracleProperty({
       {
         name: "pending-replacement",
         enters: ["pending-replacement"],
-        build: (h: { value: string }) => h,
+        build: (h: { value: string; interruptions: number }) => ({
+          ...h,
+          interruptions: 2,
+        }),
       },
     ],
   },
-  model: () => ({ before: false, after: true }),
+  model: () => ({
+    initialRole: "status",
+    failureRole: "alert",
+    before: false,
+    after: true,
+    retryRole: "status",
+    reload: false,
+    events: ["render", "destroy", "render"],
+  }),
   driver: async (h, observe) => {
     const container = document.createElement("div");
     document.body.append(container);
@@ -76,6 +93,7 @@ oracleProperty({
       }),
     ];
     let rendered = 0;
+    const events: string[] = [];
     const snapshot: Snapshot<{ value: string }> = {
       protocol: 1,
       moduleName: "r",
@@ -85,38 +103,83 @@ oracleProperty({
       html: "SSR",
       props: h,
     };
+    let reportStaleError!: (reason: unknown) => void;
     const load = async () => ({
       createSsrProvider() {
         return {
           async render() {
+            events.push("render");
             await gates[rendered++];
           },
-          destroy() {},
+          destroy() {
+            events.push("destroy");
+          },
         };
       },
     });
-    const show = async (mode: "hidden" | "visible") => {
+    const show = async (
+      mode: "hidden" | "visible",
+      loader: () => Promise<RemoteModule<typeof h>> = load,
+    ) => {
       await act(async () =>
         root.render(
           <Activity mode={mode}>
-            <BridgeIsland snapshot={snapshot} load={load} props={h} />
+            <BridgeIsland snapshot={snapshot} load={loader} props={h} />
           </Activity>,
         ),
       );
     };
     try {
+      let finishLoad!: () => void;
+      const loading = new Promise<void>((resolve) => {
+        finishLoad = resolve;
+      });
+      await show("visible", async () => {
+        await loading;
+        return {
+          createSsrProvider(_snapshot, onError) {
+            reportStaleError = onError;
+            return {
+              render() {
+                throw new Error("offline");
+              },
+              destroy() {},
+            };
+          },
+        };
+      });
+      const role = () =>
+        container
+          .querySelector('[data-testid="bridge-status"]')
+          ?.getAttribute("role");
+      const initialRole = role();
+      await act(async () => finishLoad());
+      const failureRole = role();
       await show("visible");
       await show("hidden");
       await show("visible");
+      for (let i = 0; i < h.interruptions; i++) {
+        await show("hidden");
+        await show("visible");
+      }
       await act(async () => first());
       const before = container
         .querySelector('[data-testid="bridge-status"]')
         ?.textContent?.startsWith("Hydrated");
       await act(async () => second());
+      await act(async () => reportStaleError("late failure"));
       const after = container
         .querySelector('[data-testid="bridge-status"]')
         ?.textContent?.startsWith("Hydrated");
-      observe("result", { before, after });
+      observe("result", {
+        initialRole,
+        failureRole,
+        before,
+        after,
+        events: [...events],
+        retryRole: role(),
+        reload: Boolean(container.querySelector("a")),
+      });
       observe("reach", "pending-replacement");
     } catch (error) {
       observe("error", String(error));
@@ -151,7 +214,7 @@ oracleProperty({
       corrupt: (trace) =>
         trace.map((o) =>
           o.checkpoint === "result"
-            ? { ...o, value: { before: true, after: true } }
+            ? { ...o, value: { ...(o.value as object), before: true } }
             : o,
         ),
     },
