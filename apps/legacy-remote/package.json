@@ -1,0 +1,28 @@
+{
+  "name": "@lab/legacy-remote",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "scripts": {
+    "build": "rsbuild build",
+    "dev": "rsbuild dev",
+    "preview": "rsbuild preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@lab/bridge-ssr": "0.0.0",
+    "@module-federation/bridge-react": "2.9.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@module-federation/rsbuild-plugin": "2.9.4",
+    "@module-federation/tanstack": "0.4.0",
+    "@rsbuild/core": "2.3.4",
+    "@rsbuild/plugin-react": "2.1.1",
+    "@types/node": "26.6.7",
+    "@types/react": "18.3.18",
+    "@types/react-dom": "18.3.5",
+    "typescript": "7.0.2"
+  }
+}

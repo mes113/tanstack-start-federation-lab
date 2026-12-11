@@ -10,6 +10,7 @@
 | Catalog   | 3004 | TanStack Start, product table and its private POST server function                          |
 | Orders    | 3006 | Independent TanStack Start backend, orders component and its private POST server function   |
 | Warehouse | 3007 | React-only component with local checklist state; no TanStack runtime dependency             |
+| Legacy    | 3008 | React 18 Bridge application with remote-owned SSR and hydration                             |
 
 The warehouse app does not register `tanstackStart()`, import a router, or define server
 functions. Its build reuses `@module-federation/tanstack/rsbuild` to emit the browser
@@ -17,12 +18,97 @@ and Node containers understood by the host. The standalone warehouse page uses `
 and is client-rendered; **the host renders this remote component during SSR**. The plain
 React manifest shares React/React DOM only, with no TanStack shared runtime.
 
-Every remote exposes exactly one component module and generates its own type archive.
-The host consumes all three archives. Component props, orders loader inputs, DTOs, and
+The three shared-component remotes each expose one component module. The isolated
+Legacy app exposes its Bridge application and SSR renderer. Each generates a type
+archive consumed by the host. Component props, orders loader inputs, DTOs, and
 backend literal identities are checked in `multi-remote-types.check.tsx`; the SSR wrapper
 is also checked to ensure it preserves the remote's prop types.
 
 ## Running
+
+### Two Start applications with React 18 and 19
+
+`npm test -- tests/start-react-versions.test.ts` and
+`npm run test:dev -- tests/start-react-versions.test.ts` exercise the real Start 18
+remote on port 3009 and Start 19 host on port 3005. They check standalone native
+SSR/hydration, composed HTML without JavaScript, concurrent request isolation,
+retained island DOM/useId/state, host navigation/remount, the remote memory router,
+remote backend process identity and server-function failure/recovery. Initial
+hydration must not issue a duplicate backend call.
+
+This needs the explicit Bridge SSR adapter, router SSR boundary setup and a narrow
+Rspack compatibility rule for Router's optional React.use probe. It does not
+establish automatic Start-in-Start document hydration or embedded streaming.
+Standalone dev permits one known Router/React 18 `fetchPriority` warning while
+rejecting hydration errors. See [integration details](docs/REACT-COMPATIBILITY.md).
+
+### React version compatibility experiment
+
+Run `npm run test:react-versions` after `npm ci`. This opt-in experiment installs
+pinned React/ReactDOM 18.3.1 and 19.2.0 pairs under the ignored
+`test-results/react-versions/` directory. It does not change application dependencies
+or lockfiles. It requires npm registry access on the first run. Results are saved in
+`test-results/react-versions/results.json`; an unexpected outcome fails the command.
+
+The experiment builds real remote SSR containers with
+`@module-federation/tanstack` 0.4.0, loads them over loopback HTTP using the plugin's
+Node entry loader, and supplies the host's loaded singleton React (currently 19.3.1).
+The tested outcomes are:
+
+| Scenario                                                                            | Observed result                                                                              |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Remote built with React 19.2.0, host 19.3.1, automatic JSX                          | SSR with hooks passes; the remote uses the exact host React object                           |
+| Remote built with React 18.3.1, host 19.3.1, automatic JSX                          | Loading fails: React 18's bundled JSX runtime accesses missing `ReactCurrentOwner` internals |
+| Remote built with React 18.3.1, host 19.3.1, classic JSX                            | Basic SSR with hooks passes because it actually runs on host React 19.3.1                    |
+| Separate React 18 hooks rendered by ReactDOM 19, or vice versa                      | Rejected                                                                                     |
+| React 18 element rendered by ReactDOM 19                                            | Rejected                                                                                     |
+| Separate React 19.2.0 hooks rendered by the host's ReactDOM 19.3.1                  | Rejected: the same major does not make different React objects interchangeable               |
+| React 18.3.1 and 19.3.1 with their matching ReactDOM versions in separate DOM roots | Both render and update button state in jsdom                                                 |
+
+Version-negotiation warnings are expected: the fixtures deliberately declare exact
+versions, while `loaded-first` singleton resolution supplies host React 19.3.1.
+A warning is not a compatibility guarantee. The classic-JSX case is a narrow
+counterexample to a universal major-version prohibition, not a recommended migration
+strategy or proof that arbitrary React 18 libraries work on React 19.
+
+For the current component-based SSR composition, keep one shared React instance and
+a matching host ReactDOM version. Different 19.x build dependencies can work when the
+resolved runtime supports all APIs used by the remote. Do not mix independent React
+instances inside this tree, even when both are 19.x.
+
+True React 18/19 coexistence needs an application boundary: each remote owns its
+matching renderer and root, communicating through data/events or an application
+Bridge. The independent-root check establishes the React mechanism only; it does not
+implement a federated Bridge, cross-root context, or SSR for isolated applications.
+This command checks real federated SSR and a simulated DOM, **not browser hydration,
+the full TanStack app, or every React version combination**.
+
+References: [shared configuration](https://module-federation.io/configure/shared)
+and [React Bridge](https://module-federation.io/guide/bridge/react/getting-started).
+
+### Runtime, Bridge and isolated SSR matrix
+
+`npm run test:react-isolation` builds React 18.3.1, 19.2.0 and 19.3.1 remotes and
+hosts, runs real Node SSR checks, and prints three browser URLs. Open each host URL
+to run the browser assertions; the command waits for all reports and fails on an
+unexpected result. The verified matrix has 66 browser checks covering runtime-only
+loading, official Bridge, matching renderers, SSR/hydration, props, events, cleanup,
+host rerenders and expected incompatibilities. These probe builds are independent
+of the live handbook example.
+
+See [React compatibility](docs/REACT-COMPATIBILITY.md) for reproduction instructions,
+the actual results, the Bridge SSR limitation, and the remaining production checks.
+
+### Application suites
+
+The `/react-versions` chapter uses the actual TanStack Start host on React 19.3.1,
+a React 18.3.1 remote and the local `@lab/bridge-ssr` adapter. Run
+`npm run test -- tests/bridge-ssr.test.ts` or
+`npm run test:dev -- tests/bridge-ssr.test.ts` for SSR without JavaScript,
+DOM-preserving hydration, IDs, props/events/state, multiple islands,
+navigation/remount, mobile layout, download failure and build mismatch coverage.
+The mismatch test alters browser remote build metadata; production CDN skew remains a separate
+deployment validation. Standard Bridge alone still emits only remote loading UI in SSR.
 
 ```sh
 npm ci
@@ -37,7 +123,7 @@ npm run format:check
 For the original catalog and multi-remote regression groups only, use `npm run test:multi`
 or `npm run test:multi:dev`. Use `npm run test:advanced` for the ten advanced/handbook
 E2E cases and `npm run test:unit` for focused domain and environment checks.
-All four application ports and test proxy port 3016 must be free. Rstest owns its processes, deliberately stops
+All six application ports (3004–3009) and test proxy port 3016 must be free. Rstest owns its processes, deliberately stops
 remotes, restarts the host in one scenario, and cleans up afterward.
 
 For manual exploration: `npm run build`, then `npm run dev`, and open
@@ -125,8 +211,10 @@ code if any check fails; a partial JSON report is not evidence that the whole su
 
 ## Handbook navigation and ownership mode
 
-The handbook covers six routes: overview, getting started, Data & SSR, Sessions & writes,
-Errors & recovery, and Type safety. A focused browser test checks:
+The handbook covers eight routes: overview, getting started, Data & SSR, Sessions & writes,
+Errors & recovery, Type safety, React versions, and Start & React versions. The original
+navigation test covers the first six; the compatibility suites exercise the two new chapters.
+The original browser test checks:
 
 - Example / Code / Tests selection, ArrowRight navigation and Home focus restoration.
 - A retained document and ownership setting across client-side topic navigation.
@@ -282,9 +370,11 @@ examples.
 
 The suite uses local processes and deterministic data. It tests demo session transport,
 cookie allowlisting, private in-memory mutations and compatible/breaking backend rebuilds.
-It does not test a production identity provider, database durability, real CDN caching,
-mixed React versions or transparent replacement of already loaded host modules.
-The shared React version is deliberately identical across all four applications.
+It does not test a production identity provider, database durability, real CDN caching
+or transparent replacement of already loaded host modules. Mixed React versions are
+covered by the isolated Bridge chapter and the compatibility probes above.
+The host and three shared-component remotes use the same React version; the Legacy
+application uses an independent React 18 pair.
 
 ## GitHub Actions for external contributions
 
@@ -448,7 +538,8 @@ by repository settings, including for repeat contributors.
 
 ## Coordinated dependency updates
 
-React and React DOM use the same exact version across all four apps. Start and the
+The host and three shared-component remotes align React and React DOM. The isolated
+Legacy app pins its own React/ReactDOM 18.3.1 pair and share scope. Start and the
 explicit router dependency are aligned to the router version required by Start; otherwise
 federated SSR can load distinct router contexts and fail to render the catalog. Dependabot
 groups React packages and TanStack packages so related updates can be validated together.

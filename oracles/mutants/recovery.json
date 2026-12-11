@@ -1,0 +1,34 @@
+[
+  {
+    "id": "stale-retry-alert",
+    "source": "packages/bridge-ssr/src/react.tsx",
+    "find": "setError(false);",
+    "replace": "/* leave the previous alert visible */",
+    "intent": "Keep the failed connection's alert and reload action after a successful retry",
+    "author": "Codex regression control"
+  },
+  {
+    "id": "lost-disposal-barrier",
+    "source": "packages/bridge-ssr/src/react.tsx",
+    "find": "if (!owner) return;",
+    "replace": "if (!owner) { disposal.current = undefined; return; }",
+    "intent": "Allow an interrupted reconnect to discard its predecessor's pending cleanup",
+    "author": "Codex regression control"
+  },
+  {
+    "id": "rehydrate-destroyed-dom",
+    "source": "packages/bridge-ssr/src/react.tsx",
+    "find": "connected.current\n            ? { ...initialSnapshot, renderMode: \"client\" }\n            : initialSnapshot",
+    "replace": "initialSnapshot",
+    "intent": "Hydrate an empty container after the previous renderer destroyed it",
+    "author": "Codex regression control"
+  },
+  {
+    "id": "unawaited-buffered-html",
+    "source": "packages/bridge-ssr/src/producer.ts",
+    "find": "html: await html",
+    "replace": "html: html as string",
+    "intent": "Return an unresolved HTML promise from a buffered renderer",
+    "author": "Codex regression control"
+  }
+]

@@ -15,6 +15,10 @@ import {
 
 const remoteFunctions = createRemoteServerFunctions({
   remotes: {
+    start18: {
+      origin: "http://127.0.0.1:3009",
+      headers: ({ request }) => traceHeaders(request),
+    },
     catalog: {
       origin: "http://127.0.0.1:3004",
       headers: ({ request }) => traceHeaders(request),

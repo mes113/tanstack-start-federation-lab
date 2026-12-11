@@ -10,6 +10,7 @@ import nodeEntryLoader, {
   RemoteEntryError,
 } from "@module-federation/tanstack/node-entry-loader";
 import { inspectRemoteStyles } from "../apps/host/src/remote-styles";
+import { start18Assets } from "../apps/host/src/start18-assets";
 
 let origin: string;
 let port: number;
@@ -20,6 +21,21 @@ const manifest = JSON.stringify({
 const server = createServer((request, response) => {
   const path = new URL(request.url!, "http://fixture").pathname;
   if (path === "/network") return request.socket.destroy();
+  if (path.startsWith("/releases/"))
+    return json(
+      response,
+      JSON.stringify({
+        exposes: [
+          {
+            name: "export-app",
+            assets: {
+              css: { sync: ["island.css"] },
+              js: { sync: ["assets/expose.js", "assets/expose.js"] },
+            },
+          },
+        ],
+      }),
+    );
   if (path === "/timeout") return;
   if (path.startsWith("/http/")) {
     response.writeHead(Number(path.split("/").pop()));
@@ -67,6 +83,25 @@ afterAll(async () => {
   await new Promise<void>((resolve, reject) =>
     server.close((error) => (error ? reject(error) : resolve())),
   );
+});
+
+test("head styles and classic-script preloads use the snapshot's immutable release URL", async () => {
+  const releaseId = "a".repeat(32);
+  expect(await start18Assets(releaseId, origin + "/")).toEqual([
+    { rel: "stylesheet", href: `${origin}/releases/${releaseId}/island.css` },
+    {
+      rel: "preload",
+      as: "script",
+      crossOrigin: "anonymous",
+      href: `${origin}/releases/${releaseId}/remoteEntry.js`,
+    },
+    {
+      rel: "preload",
+      as: "script",
+      crossOrigin: "anonymous",
+      href: `${origin}/releases/${releaseId}/assets/expose.js`,
+    },
+  ]);
 });
 
 test.each([

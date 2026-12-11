@@ -13,7 +13,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as GettingStartedRouteImport } from './routes/getting-started'
 import { Route as GuideRouteImport } from './routes/guide'
 import { Route as LabRouteImport } from './routes/lab'
+import { Route as ReactVersionsRouteImport } from './routes/react-versions'
 import { Route as ScenariosRouteImport } from './routes/scenarios'
+import { Route as StartReactVersionsRouteImport } from './routes/start-react-versions'
 import { Route as TypesRouteImport } from './routes/types'
 
 const IndexRoute = IndexRouteImport.update({
@@ -36,9 +38,19 @@ const LabRoute = LabRouteImport.update({
   path: '/lab',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReactVersionsRoute = ReactVersionsRouteImport.update({
+  id: '/react-versions',
+  path: '/react-versions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ScenariosRoute = ScenariosRouteImport.update({
   id: '/scenarios',
   path: '/scenarios',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StartReactVersionsRoute = StartReactVersionsRouteImport.update({
+  id: '/start-react-versions',
+  path: '/start-react-versions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TypesRoute = TypesRouteImport.update({
@@ -52,7 +64,9 @@ export interface FileRoutesByFullPath {
   '/getting-started': typeof GettingStartedRoute
   '/guide': typeof GuideRoute
   '/lab': typeof LabRoute
+  '/react-versions': typeof ReactVersionsRoute
   '/scenarios': typeof ScenariosRoute
+  '/start-react-versions': typeof StartReactVersionsRoute
   '/types': typeof TypesRoute
 }
 export interface FileRoutesByTo {
@@ -60,7 +74,9 @@ export interface FileRoutesByTo {
   '/getting-started': typeof GettingStartedRoute
   '/guide': typeof GuideRoute
   '/lab': typeof LabRoute
+  '/react-versions': typeof ReactVersionsRoute
   '/scenarios': typeof ScenariosRoute
+  '/start-react-versions': typeof StartReactVersionsRoute
   '/types': typeof TypesRoute
 }
 export interface FileRoutesById {
@@ -69,22 +85,41 @@ export interface FileRoutesById {
   '/getting-started': typeof GettingStartedRoute
   '/guide': typeof GuideRoute
   '/lab': typeof LabRoute
+  '/react-versions': typeof ReactVersionsRoute
   '/scenarios': typeof ScenariosRoute
+  '/start-react-versions': typeof StartReactVersionsRoute
   '/types': typeof TypesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/getting-started' | '/guide' | '/lab' | '/scenarios' | '/types'
+    | '/'
+    | '/getting-started'
+    | '/guide'
+    | '/lab'
+    | '/react-versions'
+    | '/scenarios'
+    | '/start-react-versions'
+    | '/types'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/getting-started' | '/guide' | '/lab' | '/scenarios' | '/types'
+  to:
+    | '/'
+    | '/getting-started'
+    | '/guide'
+    | '/lab'
+    | '/react-versions'
+    | '/scenarios'
+    | '/start-react-versions'
+    | '/types'
   id:
     | '__root__'
     | '/'
     | '/getting-started'
     | '/guide'
     | '/lab'
+    | '/react-versions'
     | '/scenarios'
+    | '/start-react-versions'
     | '/types'
   fileRoutesById: FileRoutesById
 }
@@ -93,7 +128,9 @@ export interface RootRouteChildren {
   GettingStartedRoute: typeof GettingStartedRoute
   GuideRoute: typeof GuideRoute
   LabRoute: typeof LabRoute
+  ReactVersionsRoute: typeof ReactVersionsRoute
   ScenariosRoute: typeof ScenariosRoute
+  StartReactVersionsRoute: typeof StartReactVersionsRoute
   TypesRoute: typeof TypesRoute
 }
 
@@ -127,11 +164,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LabRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/react-versions': {
+      id: '/react-versions'
+      path: '/react-versions'
+      fullPath: '/react-versions'
+      preLoaderRoute: typeof ReactVersionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/scenarios': {
       id: '/scenarios'
       path: '/scenarios'
       fullPath: '/scenarios'
       preLoaderRoute: typeof ScenariosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/start-react-versions': {
+      id: '/start-react-versions'
+      path: '/start-react-versions'
+      fullPath: '/start-react-versions'
+      preLoaderRoute: typeof StartReactVersionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/types': {
@@ -149,7 +200,9 @@ const rootRouteChildren: RootRouteChildren = {
   GettingStartedRoute: GettingStartedRoute,
   GuideRoute: GuideRoute,
   LabRoute: LabRoute,
+  ReactVersionsRoute: ReactVersionsRoute,
   ScenariosRoute: ScenariosRoute,
+  StartReactVersionsRoute: StartReactVersionsRoute,
   TypesRoute: TypesRoute,
 }
 export const routeTree = rootRouteImport

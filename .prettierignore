@@ -9,3 +9,7 @@ test-results
 .rstest
 coverage
 coverage-base
+.release-artifacts
+.oracle-gaps-*
+.agents/skills
+oracles-feedback.md

@@ -1,0 +1,10 @@
+[
+  {
+    "id": "mutable-release-manifest",
+    "source": "packages/bridge-ssr/src/release.ts",
+    "find": "new URL(`releases/${releaseId}/mf-manifest.json`, origin).href",
+    "replace": "new URL('mf-manifest.json', origin).href",
+    "intent": "Select latest B for a snapshot rendered by cached server A",
+    "author": "Codex regression control"
+  }
+]

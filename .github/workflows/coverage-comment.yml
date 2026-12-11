@@ -36,8 +36,17 @@ jobs:
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/coverage-comment-data
+      - name: Download oracle results
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: oracle-results
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/oracle-comment-data
       - name: Create or update comment
         env:
           GH_TOKEN: ${{ github.token }}
           COVERAGE_REPORT: ${{ runner.temp }}/coverage-comment-data/coverage-summary.json
+          ORACLE_REPORT: ${{ runner.temp }}/oracle-comment-data/report.json
         run: node scripts/coverage-comment.mjs

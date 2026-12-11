@@ -1,1 +1,59 @@
 @import "../../theme.css";
+
+.compat-table-wrap {
+  overflow-x: auto;
+}
+.compat-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.compat-table th,
+.compat-table td {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  vertical-align: top;
+}
+.compat-example {
+  margin: 2rem 0;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+}
+.compat-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  margin: 1rem 0;
+}
+.compat-controls button,
+.legacy-counter button {
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+}
+.compat-islands {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 1.5rem;
+}
+.legacy-counter {
+  display: grid;
+  gap: 0.75rem;
+  border: 1px solid var(--border);
+  padding: 1rem;
+  border-radius: 0.75rem;
+}
+.legacy-counter input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+}
+.react-versions-page section {
+  scroll-margin-top: 6rem;
+}
