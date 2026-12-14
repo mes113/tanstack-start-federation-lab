@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@lab/ui": "0.0.0",
-    "@module-federation/runtime": "2.9.3",
+    "@module-federation/runtime": "2.9.7",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
