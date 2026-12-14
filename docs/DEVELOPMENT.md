@@ -5,7 +5,7 @@
 ## Requirements and lifecycle
 
 Use Node 22 (22.22.2+), Node 24 (24.15.0+), or Node 26+, with npm workspaces.
-All four apps pin the published npm release `@module-federation/tanstack@0.4.0`.
+All six apps pin the published npm release `@module-federation/tanstack@0.4.0`.
 The lockfile records the registry tarball and integrity hash. Run commands from the
 repository root unless a workspace is specified.
 
@@ -34,8 +34,8 @@ run separate workspace terminals instead.
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `npm ci`                                        | Install locked dependencies and link local workspaces.                                                           |
 | `npm run build`                                 | Build all remotes, generate declarations and build host.                                                         |
-| `npm run dev`                                   | Start all four apps with development builds.                                                                     |
-| `npm run preview`                               | Start all four apps from existing production artifacts.                                                          |
+| `npm run dev`                                   | Start all six apps with development builds.                                                                      |
+| `npm run preview`                               | Start all six apps from existing production artifacts.                                                           |
 | `npm run typecheck`                             | Check all app workspaces and the shared session package.                                                         |
 | `npm run lint` / `npm run lint:fix`             | Check/fix supported Rslint rules.                                                                                |
 | `npm run format:check` / `npm run format`       | Check/write repository formatting.                                                                               |

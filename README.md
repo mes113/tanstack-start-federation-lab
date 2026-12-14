@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/mes113/tanstack-start-federation-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mes113/tanstack-start-federation-lab/actions/workflows/ci.yml?query=branch%3Amain)
 [![Module Federation TanStack 0.4.0](https://img.shields.io/badge/Module_Federation_TanStack-0.4.0-blue)](https://github.com/module-federation/tanstack/releases/tag/0.4.0)
-[![Rsbuild 2.3.2](https://img.shields.io/badge/Rsbuild-2.3.2-ff6347)](https://www.npmjs.com/package/@rsbuild/core/v/2.3.2)
+[![Rsbuild 2.3.10](https://img.shields.io/badge/Rsbuild-2.3.10-ff6347)](https://www.npmjs.com/package/@rsbuild/core/v/2.3.10)
 [![Tests with Rstest](https://img.shields.io/badge/tested_with-Rstest-f7c94b)](TESTING.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
@@ -23,6 +23,8 @@ remote imports, component-owned server-function preloads, SSR, sessions and fail
 See [native federation tests](TESTING.md#native-federation-and-node-ssr-tests).
 
 ## Run locally
+
+See the [v0.2.0 release notes](docs/releases/v0.2.0.md) for the new React 18/19 chapters and dependency updates since v0.1.0.
 
 Use a Node.js version supported by [package.json](package.json): Node 22 (22.22.2+), Node 24 (24.15.0+),
 or Node 26+. The reference was validated with Node 24.22.1 and npm on Windows.
