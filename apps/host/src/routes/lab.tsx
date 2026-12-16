@@ -2,7 +2,10 @@ import { Button } from "@lab/ui/button";
 import { ChapterWorkbench } from "../components/ChapterWorkbench";
 import { BoundaryFrame } from "../components/HandbookShell";
 import { resilienceChapter } from "../chapters";
-import { lazyRemote } from "@module-federation/tanstack/runtime";
+import {
+  dedupeRemoteStylesheets,
+  lazyRemote,
+} from "@module-federation/tanstack/runtime";
 import { inspectRemoteStyles } from "../remote-styles";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Suspense, useState } from "react";
@@ -60,9 +63,9 @@ export const Route = createFileRoute("/lab")({
         .then(() => true)
         .catch(() => false),
       Promise.all([
-        inspectRemoteStyles("Catalog", 3004, "./ServerPanel"),
-        inspectRemoteStyles("Orders", 3006, "./OrdersPanel"),
-        inspectRemoteStyles("Warehouse", 3007, "./WarehousePanel"),
+        inspectRemoteStyles("Catalog", "catalog/ServerPanel"),
+        inspectRemoteStyles("Orders", "orders/OrdersPanel"),
+        inspectRemoteStyles("Warehouse", "warehouse/WarehousePanel"),
       ]),
     ]);
     return {
@@ -71,7 +74,9 @@ export const Route = createFileRoute("/lab")({
       orders,
       warehouse,
       manifests,
-      stylesheets: manifests.flatMap((item) => item.stylesheets),
+      stylesheets: dedupeRemoteStylesheets(
+        ...manifests.map((item) => item.stylesheets),
+      ),
       fault: deps.fault,
     };
   },

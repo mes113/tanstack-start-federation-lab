@@ -66,6 +66,7 @@ export async function verifyMulti({
           for (const marker of [
             "Jordan Lee",
             "Intentional orders backend failure",
+            "orders-backend-build",
             "Studio headphones",
           ])
             assert.ok(

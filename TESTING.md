@@ -51,7 +51,7 @@ or lockfiles. It requires npm registry access on the first run. Results are save
 `test-results/react-versions/results.json`; an unexpected outcome fails the command.
 
 The experiment builds real remote SSR containers with
-`@module-federation/tanstack` 0.4.0, loads them over loopback HTTP using the plugin's
+`@module-federation/tanstack` 0.5.0, loads them over loopback HTTP using the plugin's
 Node entry loader, and supplies the host's loaded singleton React (currently 19.3.1).
 The tested outcomes are:
 
@@ -279,6 +279,13 @@ record the actual counters, memory samples, p50/p95 and budgets. Metrics are ava
 when `LAB_TEST_MODE=1`; normal dev does not expose the test metrics endpoint.
 
 ## Recorded verification and tooling
+
+### Module Federation TanStack 0.5.0
+
+- In `/lab`, the Rsbuild adapter resolves the catalog, orders and warehouse CSS from their configured remote specifiers. The multi-remote integration suite checks computed warehouse styles with JavaScript disabled.
+- The unit suite fetches a real loopback manifest with a separate public asset origin, checks stylesheet order and deduplication, and exercises error observers on the Node entry loader and server-function proxy and SSR paths.
+- The federation suite calls `Orders.compilationTarget()` from the real Node container. Its isomorphic function returns the client implementation during host SSR. The production integration suite also checks the public JS artifacts for backend-only markers.
+- The React version and browser isolation experiments are separate from CI. Run both using the instructions above.
 
 ### Module Federation TanStack 0.4.0
 
