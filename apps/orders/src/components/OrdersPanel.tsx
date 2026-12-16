@@ -1,6 +1,7 @@
 import { Input } from "@lab/ui/input";
 import { Button } from "@lab/ui/button";
 import { useState } from "react";
+import { createIsomorphicFn } from "@tanstack/react-start";
 import { listProducts } from "../server-functions";
 import WorkspacePanel from "./WorkspacePanel";
 import { loadWorkspace, type WorkspaceQuery } from "../workspace-functions";
@@ -124,6 +125,10 @@ function OrdersPanelView({ initialData, initialError }: OrdersPanelProps) {
 }
 
 const OrdersPanel = Object.assign(OrdersPanelView, {
+  // The host runs the public container, even during Node SSR.
+  compilationTarget: createIsomorphicFn()
+    .server(() => "orders-backend-build")
+    .client(() => "orders-public-build"),
   Workspace: WorkspacePanel,
   preloadWorkspace: async (query: WorkspaceQuery) =>
     parseWorkspaceSnapshot(await loadWorkspace({ data: query })),

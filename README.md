@@ -1,7 +1,7 @@
 # Federation Lab
 
 [![CI](https://github.com/mes113/tanstack-start-federation-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mes113/tanstack-start-federation-lab/actions/workflows/ci.yml?query=branch%3Amain)
-[![Module Federation TanStack 0.4.0](https://img.shields.io/badge/Module_Federation_TanStack-0.4.0-blue)](https://github.com/module-federation/tanstack/releases/tag/0.4.0)
+[![Module Federation TanStack 0.5.0](https://img.shields.io/badge/Module_Federation_TanStack-0.5.0-blue)](https://github.com/module-federation/tanstack/releases/tag/0.5.0)
 [![Rsbuild 2.3.10](https://img.shields.io/badge/Rsbuild-2.3.10-ff6347)](https://www.npmjs.com/package/@rsbuild/core/v/2.3.10)
 [![Tests with Rstest](https://img.shields.io/badge/tested_with-Rstest-f7c94b)](TESTING.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
@@ -24,7 +24,7 @@ See [native federation tests](TESTING.md#native-federation-and-node-ssr-tests).
 
 ## Run locally
 
-See the [v0.2.0 release notes](docs/releases/v0.2.0.md) for the new React 18/19 chapters and dependency updates since v0.1.0.
+See the [v0.3.0 release notes](docs/releases/v0.3.0.md) for adapter-backed stylesheets, remote error reporting and public SSR container behavior.
 
 Use a Node.js version supported by [package.json](package.json): Node 22 (22.22.2+), Node 24 (24.15.0+),
 or Node 26+. The reference was validated with Node 24.22.1 and npm on Windows.
@@ -151,8 +151,8 @@ allowlisted cookie is forwarded to orders. This reference does not implement a d
 production identity provider, CDN deployment or transparent upgrades of cached containers.
 
 All six apps pin the published npm release
-[`@module-federation/tanstack@0.4.0`](https://www.npmjs.com/package/@module-federation/tanstack/v/0.4.0).
-Version 0.4.0 adds structured remote fetch errors. The `/lab` manifest diagnostics
+[`@module-federation/tanstack@0.5.0`](https://www.npmjs.com/package/@module-federation/tanstack/v/0.5.0).
+The host resolves CSS from the same remote specifiers it imports and deduplicates links before SSR. The `/lab` manifest diagnostics
 show the error code, HTTP status when available, and retry guidance. Network,
 timeout, HTTP, size-limit and parse failures are exercised against the published
 package, along with CommonJS SSR entry causes; see the [0.4.0 test matrix](TESTING.md#module-federation-tanstack-040).

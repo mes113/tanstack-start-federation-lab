@@ -90,6 +90,7 @@ test("catalog error state is real SSR HTML when its preload has no data", async 
 
 test("orders owns its preload and renders backend data using the same React renderer", async () => {
   const { default: Orders } = await import("orders/OrdersPanel");
+  expect(Orders.compilationTarget()).toBe("orders-public-build");
   const data = await requestContext(() => Orders.preload({ delayMs: 0 }));
   expect(data.server.app).toBe("orders");
   expect(data.server.pid).not.toBe(process.pid);

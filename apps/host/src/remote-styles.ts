@@ -1,5 +1,6 @@
 import {
   getRemoteStylesheets,
+  type RemoteStylesheetResolver,
   RemoteFetchError,
   REMOTE_ERROR_DESCRIPTIONS,
 } from "@module-federation/tanstack/runtime";
@@ -7,15 +8,15 @@ import {
 // Return only actionable metadata to the browser, never upstream bodies or URLs.
 export async function inspectRemoteStyles(
   name: string,
-  port: number,
-  expose: string,
+  specifier: string,
+  resolveRemote?: RemoteStylesheetResolver,
 ) {
   try {
-    const stylesheets = await getRemoteStylesheets(
-      `http://127.0.0.1:${port}/mf-manifest.json`,
-      expose,
-      { fetchTimeoutMs: 1500, maxAgeMs: 0 },
-    );
+    const stylesheets = await getRemoteStylesheets(specifier, {
+      resolveRemote,
+      fetchTimeoutMs: 1500,
+      maxAgeMs: 0,
+    });
     return { name, stylesheets, error: null };
   } catch (error) {
     return {

@@ -2,15 +2,24 @@ import { afterAll, beforeAll, expect, test } from "@rstest/core";
 import { createServer, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import {
+  createRemoteStylesheetResolver,
+  dedupeRemoteStylesheets,
   getRemoteStylesheets,
   RemoteFetchError,
   REMOTE_ERROR_CODES,
 } from "@module-federation/tanstack/runtime";
 import nodeEntryLoader, {
   RemoteEntryError,
+  type RemoteErrorReporter,
 } from "@module-federation/tanstack/node-entry-loader";
 import { inspectRemoteStyles } from "../apps/host/src/remote-styles";
 import { start18Assets } from "../apps/host/src/start18-assets";
+import {
+  createRemoteServerFunctions,
+  fetchRemoteServerFunction,
+  remoteServerFunctionBase,
+  RemoteServerFunctionError,
+} from "@module-federation/tanstack/server-functions";
 
 let origin: string;
 let port: number;
@@ -160,8 +169,12 @@ test("a stalled HTTP error body preserves HTTP classification after the fetch de
   });
 });
 
-function loadEntry(path: string) {
-  const plugin = nodeEntryLoader({ fetchTimeoutMs: 100, fetchMaxBytes: 1024 });
+function loadEntry(path: string, onError?: RemoteErrorReporter) {
+  const plugin = nodeEntryLoader({
+    fetchTimeoutMs: 100,
+    fetchMaxBytes: 1024,
+    onError,
+  });
   // The CommonJS hook reads only remoteInfo; other runtime internals are not used.
   return plugin.loadEntry!({
     remoteInfo: {
@@ -212,10 +225,84 @@ test("a healthy CommonJS container still loads", async () => {
   });
 });
 
+function fixtureResolver() {
+  return createRemoteStylesheetResolver({
+    fixture: `fixture@${origin}/remoteEntry.js`,
+  });
+}
+
+test("proxy and SSR callers report the same configuration failure", async () => {
+  const codes: string[] = [];
+  const router = createRemoteServerFunctions({
+    remotes: { fixture: { origin: () => "invalid origin" } },
+    onError: ({ code }) => {
+      codes.push(code);
+    },
+  });
+  const path = remoteServerFunctionBase("fixture") + "list";
+  const response = await router.handle(
+    new Request(origin + path, { headers: { origin } }),
+  );
+  expect(response?.status).toBe(502);
+  const failure = fetchRemoteServerFunction("fixture", path, {});
+  await expect(failure).rejects.toBeInstanceOf(RemoteServerFunctionError);
+  await expect(failure).rejects.toMatchObject({
+    remote: "fixture",
+    retryable: false,
+  });
+  expect(codes).toEqual(
+    Array(2).fill(REMOTE_ERROR_CODES.remoteServerFunctionConfig),
+  );
+});
+
+test("SSR fetches the internal manifest and emits public stylesheet URLs in declaration order", async () => {
+  const resolveRemote = createRemoteStylesheetResolver(
+    { fixture: `fixture@${origin}/remoteEntry.js` },
+    {
+      publicRemotes: {
+        fixture: "fixture@https://assets.example/release/remoteEntry.js",
+      },
+    },
+  );
+  const { stylesheets, error } = await inspectRemoteStyles(
+    "Fixture",
+    "fixture/Panel",
+    resolveRemote,
+  );
+  expect(error).toBeNull();
+  expect(stylesheets).toEqual(["https://assets.example/release/panel.css"]);
+  expect(
+    dedupeRemoteStylesheets(["base.css", ...stylesheets], stylesheets),
+  ).toEqual(["base.css", ...stylesheets]);
+});
+
+test("entry error reporting preserves the failure even when the observer throws", async () => {
+  const reports: unknown[] = [];
+  await expect(
+    loadEntry("http/503", (event) => {
+      reports.push(event);
+      throw new Error("observer unavailable");
+    }),
+  ).rejects.toBeInstanceOf(RemoteEntryError);
+  expect(reports).toEqual([
+    expect.objectContaining({
+      remote: "fixture",
+      phase: "fetch",
+      status: 503,
+      retryable: true,
+      code: REMOTE_ERROR_CODES.remoteFetchHttp,
+    }),
+  ]);
+});
+
 test("lab diagnostics omit upstream bodies and retry a failed manifest immediately", async () => {
   manifestFailure = true;
   try {
-    const failed = await inspectRemoteStyles("Fixture", port, "./Panel");
+    const failed = await inspectRemoteStyles(
+      "Fixture",
+      "fixture/Panel",
+      fixtureResolver(),
+    );
     expect(failed.error).toMatchObject({
       code: REMOTE_ERROR_CODES.remoteFetchHttp,
       status: 503,
@@ -225,7 +312,7 @@ test("lab diagnostics omit upstream bodies and retry a failed manifest immediate
     expect(JSON.stringify(failed)).not.toContain(origin);
     manifestFailure = false;
     await expect(
-      inspectRemoteStyles("Fixture", port, "./Panel"),
+      inspectRemoteStyles("Fixture", "fixture/Panel", fixtureResolver()),
     ).resolves.toEqual({
       name: "Fixture",
       error: null,
@@ -238,7 +325,7 @@ test("lab diagnostics omit upstream bodies and retry a failed manifest immediate
 
 test("a missing expose is a manifest contract error", async () => {
   await expect(
-    inspectRemoteStyles("Fixture", port, "./Missing"),
+    inspectRemoteStyles("Fixture", "fixture/Missing", fixtureResolver()),
   ).resolves.toMatchObject({
     error: { code: "MANIFEST-CONTRACT", status: null, retryable: false },
     stylesheets: [],
