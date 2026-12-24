@@ -5,7 +5,7 @@
 ## Verified baseline
 
 The December 4 compatibility run used `@module-federation/tanstack` 0.4.0, MF runtime 2.9.3,
-React Bridge 2.9.4 and separate installations of React/ReactDOM 18.3.1, 19.2.0,
+React Bridge 2.9.7 and separate installations of React/ReactDOM 18.3.1, 19.2.0,
 and 19.3.1. Probe packages and builds live under ignored `test-results/`
 directories. The actual handbook now also includes a React 18 workspace and a
 reusable Bridge SSR adapter, described below.
@@ -132,7 +132,7 @@ The rerender/state-retention assertion protects this boundary.
 
 ### Bridge server behavior
 
-For the tested Bridge 2.9.4 API, `createRemoteAppComponent` invokes its async loader
+For the tested Bridge 2.9.7 API, `createRemoteAppComponent` invokes its async loader
 during SSR, but the provider's `render` runs in a client effect. Even streamed host
 SSR emits only the wrapper/loading UI. The `/v18` and `/v19` producers expose
 `render` and `destroy`, not a remote HTML renderer. Wrapper hydration followed by
@@ -150,7 +150,7 @@ Open [/react-versions](http://127.0.0.1:3005/react-versions) after `npm run dev`
 or a build followed by `npm run preview`. The React 19.3.1 host composes two
 React 18.3.1 islands with real remote HTML in the initial response.
 
-- `apps/legacy-remote`: React/ReactDOM 18.3.1, official Bridge 2.9.4 `/v18`,
+- `apps/legacy-remote`: React/ReactDOM 18.3.1, official Bridge 2.9.7 `/v18`,
   port 3008, isolated `legacy-react18` share scope.
 - `packages/bridge-ssr`: framework-neutral producer functions and a React host
   consumer. Producer code imports no React; the remote injects its own renderer.
@@ -213,7 +213,7 @@ React elements, portals, contexts, Suspense boundaries or router providers cross
 
 `/start-react-versions` extends the plain React example with
 `apps/start18-remote` (port 3009). Host uses React/ReactDOM 19.3.1, and this remote
-uses React/ReactDOM 18.3.1. Both currently pin Start 1.170.1 and Router 1.171.0.
+uses React/ReactDOM 18.3.1. Both currently pin Start 1.170.3 and Router 1.172.1.
 Start and Router declare React 18 support, but this exact Rsbuild stack requires
 the following integration:
 

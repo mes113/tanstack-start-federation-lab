@@ -21,7 +21,7 @@ const hosts = [
   ["host192", "19.2.0"],
   ["host19", "19.3.1"],
 ];
-const bridgeVersion = "2.9.4";
+const bridgeVersion = "2.9.7";
 const npm = process.env.npm_execpath;
 assert.ok(npm, "Run with npm run test:react-isolation");
 const originalNodeEnv = process.env.NODE_ENV;

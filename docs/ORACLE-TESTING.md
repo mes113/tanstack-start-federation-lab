@@ -69,8 +69,8 @@ in jsdom. Separate Rstest tests now exercise actual Bridge/React 18 containers,
 Router's retained/omitted boundary, buffered React 18 Suspense, React 19 host-shell
 streaming and real browser loading/hydration across retained releases A and B.
 
-Installed setup: `@tanstack/oracles` 0.0.4, Vitest 4.1.12, fast-check 4.11.0,
-and `@tanstack/eslint-plugin-oracles` 0.0.1. Oracle-specific ESLint checks remain
+Installed setup: `@tanstack/oracles` 0.0.11, Vitest 5.1.2, fast-check 4.11.1,
+and `@tanstack/eslint-plugin-oracles` 0.0.2. Oracle-specific ESLint checks remain
 unconfigured: typescript-eslint 8's peer range ends before this repository's
 TypeScript 7. Rslint and the separate oracle typecheck run normally. No forced
 peer installation, TypeScript downgrade, or committed skill copies are needed.

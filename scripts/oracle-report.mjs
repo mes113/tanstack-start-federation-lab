@@ -58,6 +58,9 @@ async function main() {
       "packages/bridge-ssr/src/react.tsx,packages/bridge-ssr/src/producer.ts,packages/bridge-ssr/src/protocol.ts,packages/bridge-ssr/src/release.ts",
       "--config",
       "vitest.oracle.config.ts",
+      // Keep concurrent jsdom workers within the per-mutant time budget.
+      "--contexts",
+      "2",
       "--seed",
       "281208",
       "--mutants",

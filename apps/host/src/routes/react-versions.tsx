@@ -67,7 +67,7 @@ function ReactVersions() {
                 <th>Standard Bridge</th>
                 <td>Independent React roots</td>
                 <td>
-                  Bridge 2.9.4 consumer renders an outer shell; the remote
+                  Bridge 2.9.7 consumer renders an outer shell; the remote
                   mounts in the browser.
                 </td>
               </tr>
