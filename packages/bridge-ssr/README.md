@@ -1,7 +1,7 @@
 # Bridge SSR adapter
 
 Private reference implementation for a React 19 TanStack Start host and an
-independent React 18 application. This extends official Bridge 2.9.4; standard
+independent React 18 application. This extends official Bridge 2.9.7; standard
 `createRemoteAppComponent` does not server-render the remote application.
 
 The basic integration is in `apps/legacy-remote` and `/react-versions`.

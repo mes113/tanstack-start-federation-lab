@@ -11,10 +11,10 @@
   },
   "dependencies": {
     "@lab/bridge-ssr": "0.0.0",
-    "@module-federation/bridge-react": "2.9.4",
+    "@module-federation/bridge-react": "2.9.7",
     "@module-federation/runtime": "2.9.7",
-    "@tanstack/react-router": "1.171.0",
-    "@tanstack/react-start": "1.170.1",
+    "@tanstack/react-router": "1.172.1",
+    "@tanstack/react-start": "1.170.3",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },
@@ -24,8 +24,8 @@
     "@rsbuild/core": "2.3.10",
     "@rsbuild/plugin-react": "2.1.1",
     "@types/node": "26.6.12",
-    "@types/react": "18.3.18",
-    "@types/react-dom": "18.3.5",
-    "typescript": "7.0.2"
+    "@types/react": "18.3.33",
+    "@types/react-dom": "18.3.7",
+    "typescript": "7.1.2"
   }
 }
